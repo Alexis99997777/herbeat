@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EHR Workstation + Clinical Agent</title>
+<style>
+/* VOICE: clinical, dense, quiet — a legacy EHR workstation, with one friendly assistant on top
+   IDEA: a clinician's chart workspace (sidebar / activity tabs / notes) in the style of a hospital EHR, fictional brand
+   PICTURE: the workstation itself; the agent is a floating chat card that pops up from a round button
+   COLOUR and TYPE: EHR steel-blue chrome #2f6fae, pale #dcebf7 sidebar; agent in nurse pink #d94a7b / blush #fde8ef
+   LAYOUT: top bar + patient sidebar + activity area + notes pane + bottom bar; FAB bottom-right opens a 420px card above it */
+:root{color-scheme:light;--chrome:#2f6fae;--side:#dcebf7;--line:#c9d6e2;--ink:#1d2733;--mut:#5b6b7c;--link:#1a5aa6;--warn:#f3d34a;--pk:#d94a7b;--pk2:#b8335f;--pk3:#fde8ef;--pk4:#f7c6d6;--good:#2e8b57;--mid:#d69a1f;--bad:#c8402e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#eef3f8;color:var(--ink);font:13px/1.4 "Segoe UI",Tahoma,Arial,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+a{color:var(--link);text-decoration:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-rows:auto auto 1fr auto;height:100vh}
+.top{background:linear-gradient(#3a7cbc,#2a649f);color:#fff;display:flex;align-items:center;gap:16px;padding:4px 10px;font-size:12px;flex-wrap:wrap}
+.top .brand{font-weight:700;font-style:italic;background:#fff;color:#2a649f;padding:1px 8px;border-radius:3px}
+.top .sp{flex:1}
+.top .pill{background:rgba(255,255,255,.18);padding:2px 9px;border-radius:10px}
+.tabs0{background:#cfe0ef;display:flex;align-items:center;gap:6px;padding:3px 10px;border-bottom:1px solid var(--line)}
+.ptab{background:#fff;border:1px solid var(--line);border-bottom:0;padding:4px 12px;border-radius:4px 4px 0 0;font-weight:600}
+.main{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;min-height:0}
+</style>
+<div class="app">
+<div class="top">
+  <span class="brand">MedChart</span><span>Patient Lookup</span><span>My Tools ▾</span><span>Remind Me</span><span>Reporting</span>
+  <span class="sp"></span><span class="pill">Chart Completion 2</span><span class="pill">In Basket 24</span><span>Secure</span><span>Log Out</span>
+</div>
+<div class="tabs0"><span class="ptab">Carter, Emily ✕</span><span style="color:var(--mut);font-size:11px">Demo workstation — fictional brand and patient data</span></div>
+
+<div class="main">
+<style>
+.side{background:var(--side);border-right:1px solid var(--line);overflow:auto;padding:10px 12px}
+.av{width:84px;height:84px;border-radius:50%;margin:4px auto 6px;border:3px solid #fff;display:block;background:#c9dbea}
+.pname{text-align:center;font-size:20px;color:#1f4f82;margin:0}
+.pmeta{text-align:center;color:var(--mut);margin-bottom:8px}
+.side input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:3px;font-size:13px;margin:4px 0 8px}
+.alert{background:var(--warn);padding:5px 7px;border-radius:3px;font-weight:600;margin:6px 0}
+.sec{border-top:1px solid #b9cde0;padding:7px 0}
+.sec h4{margin:0 0 3px;font-size:11px;color:#1f6fb8;font-weight:600}
+.sec.cg h4{color:#2a8a6a}.sec.pl h4{color:#b03a6a}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-right:5px}
+</style>
+<aside class="side">
+  <svg class="av" viewBox="0 0 84 84" aria-hidden="true"><rect width="84" height="84" fill="#c9dbea"/><path d="M20 52c0-26 44-26 44 0v14H20z" fill="#4a2f24"/><ellipse cx="42" cy="88" rx="30" ry="22" fill="#8a5a8c"/><circle cx="42" cy="40" r="15" fill="#e3b394"/><path d="M27 38c2-14 28-16 30 0-8-6-20-6-30 0z" fill="#4a2f24"/></svg>
+  <p class="pname">Emily Carter</p>
+  <div class="pmeta">Female, 30 y.o., 04/22/1996<br>MRN: 004417285<br>Cur Location: Main Clinic Check-In</div>
+  <input placeholder="Search (Ctrl+Space)" aria-label="Search chart">
+  <div>COVID-19 Vaccine: Vaccinated<br>Isolation: None</div>
+  <div class="alert">⚠ Consider Screening for Iron Deficiency</div>
+  <div class="sec">Dr. Priya Natarajan, MD<br><span style="color:var(--mut)">PCP – General</span></div>
+  <div class="sec">Allergies: Penicillins</div>
+  <div class="sec"><h4>9:00 AM OFFICE VISIT</h4>Annual Exam: Fatigue<br>Wt: 76.2 kg<br>BMI: 27.9 kg/m²<br>BP: 132/84</div>
+  <div class="sec"><h4>SINCE YOUR LAST VISIT</h4>3 outside encounters<br>3 new results</div>
+  <div class="sec cg"><h4>CARE GAPS</h4><span class="dot"></span>Cervical Cancer Screening</div>
+  <div class="sec pl"><h4>PROBLEM LIST (3)</h4></div>
+</aside>
+
+<style>
+.work{display:flex;flex-direction:column;min-height:0;background:#fff}
+.acts{display:flex;gap:2px;padding:6px 8px 0;background:#e6eef6;border-bottom:1px solid var(--line);overflow-x:auto}
+.act{border:1px solid var(--line);border-bottom:0;background:#f4f8fc;padding:7px 14px;border-radius:5px 5px 0 0;font-size:14px;color:#1f3f60;white-space:nowrap}
+.act[aria-selected=true]{background:#fff;font-weight:600;position:relative;top:1px}
+.pane{flex:1;overflow:auto;padding:10px 14px;display:none}
+.pane.on{display:block}
+.pane h2{font-size:20px;font-weight:400;color:#1f5f9a;margin:2px 0 8px}
+.sub{display:flex;gap:16px;border-bottom:1px solid var(--line);margin-bottom:8px;flex-wrap:wrap}
+.sub span{padding:4px 2px}.sub .s{border-bottom:2px solid var(--chrome);font-weight:600;color:var(--link)}
+.tb{display:flex;gap:14px;color:#3a5470;font-size:12px;padding:4px 0 8px;flex-wrap:wrap}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px}
+.split table{table-layout:fixed}.split th:nth-child(1){width:96px}.split th:nth-child(2){width:84px}
+.split td{max-width:none}
+table{border-collapse:collapse;width:100%}
+th{font-weight:400;color:var(--mut);text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);font-size:12px}
+td{padding:7px 6px;border-bottom:1px solid #e6edf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+tr.enc{cursor:pointer}tr.enc:hover{background:#f2f7fc}tr.enc.sel{background:#cfe3f6}
+.grp td{color:#3b78b5;font-size:14px;border:0;padding-top:10px}
+.ext{color:#c0392b;font-weight:700;font-style:italic}
+.prev{border:1px solid var(--line);padding:12px;border-radius:3px;min-height:400px}
+.prev h3{font-size:22px;color:#1f5f9a;font-weight:400;margin:0}
+.prev h5{color:#1f5f9a;font-size:15px;font-weight:400;margin:12px 0 4px;border-bottom:1px solid #e6edf3}
+.new{color:#2e7d32}
+.foot{display:flex;justify-content:flex-end;gap:8px;align-items:center;padding-top:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#f7fafc;padding:5px 12px;border-radius:3px}
+</style>
+<section class="work">
+  <div class="acts" role="tablist">
+    <button class="act" role="tab" aria-selected="true" data-p="cr">Chart Review</button>
+    <button class="act" role="tab" aria-selected="false" data-p="sy">Synopsis</button>
+    <button class="act" role="tab" aria-selected="false" data-p="ro">Rooming</button>
+    <button class="act" role="tab" aria-selected="false" data-p="pl">Plan</button>
+    <button class="act" role="tab" aria-selected="false" data-p="wu">Wrap-Up</button>
+    <button class="act" role="tab" aria-selected="false" data-p="rc">Reconcile Outside Information</button>
+  </div>
+
+  <div class="pane on" id="p-cr">
+    <h2>Chart Review</h2>
+    <div class="sub"><span class="s">Encounters</span><span>Notes</span><span>Labs</span><span>Imaging</span><span>Cardiology</span><span>Meds</span><span>Referrals</span><span>SnapShot</span></div>
+    <div class="tb"><span>☑ Preview</span><span>⟳ Refresh</span><span>Review Selected</span><span>Synopsis</span><span>Lifetime</span><span>☑ Hide Add'l Visits</span><span>☐ Me</span></div>
+    <div class="split">
+      <table><thead><tr><th>When</th><th>Type</th><th>With</th><th>Description</th></tr></thead><tbody id="encs"></tbody></table>
+      <div class="prev" id="prev"></div>
+    </div>
+  </div>
+
+  <div class="pane" id="p-rc">
+    <h2>Reconcile Outside Information</h2>
+    <div class="sub"><span>Allergies</span><span>Medications</span><span class="s">Problems</span><span>Immunizations</span></div>
+    <table><thead><tr><th>Diagnosis</th><th>Status</th><th>Source</th><th>Noted</th><th>Updated on</th></tr></thead><tbody id="probs"></tbody></table>
+    <div class="foot"><label><input type="checkbox" checked> Mark external problems as reviewed on accept</label><button class="btn">Accept/Next</button><button class="btn">✓ Accept</button><button class="btn">✕ Cancel</button></div>
+  </div>
+
+  <div class="pane" id="p-other"><h2 id="otherT"></h2><p style="color:var(--mut)">This activity is a placeholder in the demo workstation.</p></div>
+</section>
+
+<style>
+.notes{background:#f6f9fc;border-left:1px solid var(--line);display:flex;flex-direction:column;padding:8px 10px;gap:8px;min-height:0}
+.notes h3{margin:0;font-size:16px;font-weight:400;color:#1f5f9a}
+.notes textarea{flex:1;width:100%;resize:none;border:1px solid var(--line);padding:8px;font:13px/1.5 inherit;min-height:120px}
+</style>
+<aside class="notes">
+  <h3>Notes · This Visit</h3>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn">+ Create Note</button><button class="btn">Standard 1</button><button class="btn">Procedure 2</button></div>
+  <div><b style="color:#1f5f9a">My Note</b><br>Service: Internal Medicine<br><label><input type="checkbox"> Cosign Required?</label></div>
+  <textarea id="note" aria-label="Note text" placeholder="Insert SmartText…"></textarea>
+  <div style="display:flex;gap:6px"><button class="btn">✓ Accept</button><button class="btn">✕ Cancel</button></div>
+</aside>
+</div>
+
+<style>
+.bar{background:#fff;border-top:1px solid var(--line);display:flex;gap:22px;padding:8px 14px;color:var(--link);font-weight:600;font-size:13px;padding-right:100px;flex-wrap:wrap}
+.bar .sp{flex:1}
+@media(max-width:1000px){.main{grid-template-columns:200px minmax(0,1fr)}.notes{display:none}.split{grid-template-columns:1fr}}
+@media(max-width:640px){.main{grid-template-columns:1fr}.side{display:none}body{overflow:auto}.app{height:auto;min-height:100vh}}
+</style>
+<div class="bar"><span>+ ADD ORDER</span><span>+ ADD DX (3)</span><span class="sp"></span><span>LEVEL OF SERVICE</span><span>PRINT AVS</span><span>✓ SIGN VISIT</span></div>
+</div>
+
+<!-- ================= CLINICAL AGENT WIDGET (self-contained: copy from here to the end of the script) ================= -->
+<style>
+#ca-fab{position:fixed;right:24px;bottom:24px;width:64px;height:64px;border-radius:50%;border:0;background:var(--pk);color:#fff;box-shadow:0 8px 22px rgba(217,74,123,.42);z-index:1001;display:grid;place-items:center;transition:transform .15s,background .15s}
+#ca-fab:hover{transform:scale(1.06);background:var(--pk2)}
+#ca-fab:focus-visible{outline:3px solid var(--pk4);outline-offset:3px}
+#ca-fab .ic-close{display:none}
+#ca-fab.open{background:#fff;color:#444;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+#ca-fab.open .ic-open,#ca-fab.open .badge{display:none}#ca-fab.open .ic-close{display:block}
+#ca-fab .badge{position:absolute;top:-2px;right:-2px;background:#fff;color:var(--pk2);font-size:11px;font-weight:700;border-radius:10px;padding:1px 6px;border:2px solid var(--pk)}
+#ca{position:fixed;right:24px;bottom:102px;width:min(460px,calc(100vw - 24px));height:min(700px,calc(100vh - 124px));background:#fff;border-radius:18px;z-index:1000;box-shadow:0 14px 44px rgba(60,20,35,.28);display:flex;flex-direction:column;overflow:hidden;font-size:14px;opacity:0;transform:translateY(16px) scale(.97);transform-origin:bottom right;pointer-events:none;transition:opacity .2s,transform .2s}
+#ca.open{opacity:1;transform:none;pointer-events:auto}
+@media(max-width:520px){#ca{right:12px;bottom:96px}}
+.ca-h{background:#faf4f6;padding:14px 14px 0;border-bottom:1px solid #f0dfe5}
+.ca-h .row{display:flex;align-items:center;gap:12px}
+.ca-h .logo{width:44px;height:44px;flex:none}
+.ca-h b{font-size:18px;font-weight:600;color:#2a1d22}.ca-h small{display:block;color:#8a6f79;font-size:12px}
+.ca-menu{margin-left:auto;position:relative}
+.ca-menu>button{background:none;border:0;width:40px;height:40px;border-radius:50%;font-size:22px;line-height:1;color:#555}
+.ca-menu>button:hover{background:var(--pk3)}
+.ca-dd{position:absolute;right:0;top:42px;background:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16);padding:6px;display:none;min-width:170px;z-index:2}
+.ca-dd.on{display:block}
+.ca-dd button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 10px;border-radius:6px}
+.ca-dd button:hover{background:var(--pk3)}
+.ca-pt{display:flex;align-items:center;gap:8px;margin:12px 0 10px;font-size:13px;color:#5b4650}
+.ca-pt .tag{background:var(--pk3);color:var(--pk2);border-radius:10px;padding:2px 8px;font-weight:600;font-size:12px}
+.ca-tabs{display:flex;gap:4px;background:#f1e4e9;border-radius:10px;padding:3px;margin-bottom:12px}
+.ca-tabs button{flex:1;background:none;border:0;color:#7a5f69;padding:8px 0;border-radius:8px;font-weight:600;font-size:13px}
+.ca-tabs button[aria-selected=true]{background:#fff;color:var(--pk2);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.ca-b{flex:1;overflow:auto;background:#fff}
+.ca-v{display:none;padding:14px 16px}.ca-v.on{display:block}
+</style>
+<button id="ca-fab" aria-label="Open clinical agent" aria-expanded="false" title="Clinical Agent">
+  <svg class="ic-open" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="5" width="18" height="10" rx="5"/><path d="M14 15l4 0-1 4z"/></svg>
+  <svg class="ic-close" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  <span class="badge">3</span>
+</button>
+<aside id="ca" aria-label="Clinical agent" aria-hidden="true" role="dialog">
+  <div class="ca-h">
+    <div class="row">
+      <svg class="logo" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#fde8ef"/><path d="M22 9c6 3 10 3 12 3 0 12-4 19-12 23-8-4-12-11-12-23 2 0 6 0 12-3z" fill="#d94a7b"/><path d="M22 16v12M16 22h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+      <div><b>CareLink Agent</b><small>Merged record · 4 sources · updated just now</small></div>
+      <div class="ca-menu"><button id="ca-more" aria-label="More options" aria-haspopup="true">⋮</button>
+        <div class="ca-dd" id="ca-dd"><button data-a="clear">Regenerate report</button><button data-a="refresh">Re-sync sources</button><button data-a="close">Minimize</button></div></div>
+    </div>
+    <div class="ca-pt"><span id="ca-pt"></span><span class="tag">Active chart</span></div>
+    <div class="ca-tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-v="ind">Indicators</button>
+      <button role="tab" aria-selected="false" data-v="chat">Diagnostic Report</button>
+      <button role="tab" aria-selected="false" data-v="src">Sources</button>
+    </div>
+  </div>
+  <div class="ca-b" id="ca-b">
+
+<style>
+.ca-sum{background:var(--pk3);border-radius:12px;padding:10px 12px;margin-bottom:12px;color:#4a2a36}
+.ca-sum h4{margin:0 0 4px;font-size:14px;color:var(--pk2)}
+.ind{background:#fff;border:1px solid #f0dfe5;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.ind .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ind .n{font-weight:600}.ind .val{font-size:18px;font-weight:700;white-space:nowrap}.ind .u{font-size:12px;color:var(--mut);font-weight:400}
+.ind .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px;gap:8px;flex-wrap:wrap}
+.track{position:relative;height:8px;border-radius:4px;margin-top:8px;background:linear-gradient(90deg,var(--good) 0 50%,var(--mid) 50% 80%,var(--bad) 80%)}
+.track i{position:absolute;top:-4px;width:4px;height:16px;background:var(--ink);border-radius:2px;transform:translateX(-50%);box-shadow:0 0 0 2px #fff}
+.pct{font-weight:700}.pct.good{color:var(--good)}.pct.mid{color:var(--mid)}.pct.bad{color:var(--bad)}
+.spark{vertical-align:middle}
+.ca-btn{width:100%;border:0;background:var(--pk);color:#fff;padding:12px;border-radius:24px;font-weight:600;font-size:14px;margin-top:6px}
+.ca-btn:hover{background:var(--pk2)}
+.ca-btn:focus-visible,.chip:focus-visible,.ca-tabs button:focus-visible{outline:3px solid var(--pk4);outline-offset:2px}
+.legend{font-size:12px;color:var(--mut);margin:-4px 0 10px}
+</style>
+<div class="ca-v on" id="ca-ind">
+  <div class="ca-sum"><h4>Merged-record findings</h4><div id="ca-flags"></div></div>
+<style>
+.ca-sec{font-size:15px;margin:16px 0 2px;color:#2a1d22}
+.ca-sec+.legend{margin:0 0 8px}
+.rgrp{background:#fff;border:1px solid #f0dfe5;border-radius:12px;margin-bottom:8px;overflow:hidden}
+.rgrp summary{padding:9px 12px;font-weight:600;cursor:pointer;background:#fcf7f9;list-style:none;display:flex;justify-content:space-between}
+.rgrp summary::-webkit-details-marker{display:none}
+.rgrp summary::after{content:"▾";color:var(--pk)}.rgrp:not([open]) summary::after{content:"▸"}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #f0dfe5}
+.tl{background:#fff;border-right:1px solid #f3e6eb;border-bottom:1px solid #f3e6eb;padding:8px 9px 9px;position:relative;display:flex;flex-direction:column;gap:2px}
+.tl .k{font-size:11.5px;color:#6b5a61;line-height:1.25;padding-right:16px}
+.tl .v{font-size:17px;font-weight:700;color:#2a1d22;line-height:1.2;overflow-wrap:anywhere}.tl .v small{font-size:11px;font-weight:400;color:var(--mut)}
+.tl .v.t{font-size:13px;font-weight:600}
+.tl .r{font-size:10.5px;color:var(--mut);line-height:1.3}
+.tl .fl{position:absolute;top:7px;right:7px;margin:0}
+.tl.H{background:#fff7f5}.tl.L{background:#f6f9ff}
+.tiles .tl:nth-child(3n){border-right:0}
+@media(max-width:380px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles .tl:nth-child(3n){border-right:1px solid #f3e6eb}.tiles .tl:nth-child(2n){border-right:0}}
+.rw .k{font-weight:500}.rw .v{text-align:right;font-weight:700;white-space:nowrap}.rw .v small{font-weight:400;color:var(--mut)}
+.rw .s{font-size:11px;color:var(--mut)}.rw .r{font-size:11px;color:var(--mut);text-align:right;white-space:nowrap}
+.fl{font-size:10px;font-weight:700;border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}
+.fl.H{background:#fde2dd;color:var(--bad)}.fl.L{background:#e3ecfb;color:#2557a8}
+.pc{color:var(--pk2);font-weight:600}
+.calc .f{margin-top:8px;background:#faf6f8;border-radius:8px;padding:7px 9px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#4a3640;overflow-wrap:anywhere}
+.calc .f b{color:#2a1d22}
+.calc .i{font-size:12px;margin-top:6px}
+.calc .i.good{color:var(--good)}.calc .i.mid{color:#a8740f}.calc .i.bad{color:var(--bad)}
+.calc h5{margin:14px 0 6px;font-size:12px;color:var(--pk2);font-weight:600}
+</style>
+  <h3 class="ca-sec">Patient data</h3>
+  <div class="legend">Raw values merged from 4 sources, newest reading shown. H/L = outside reference range. Sample data.</div>
+  <div id="ca-raw"></div>
+  <h3 class="ca-sec">Calculated indicators</h3>
+  <div class="legend">Computed live from the patient data above. Percentile = position vs. age/sex-matched reference population (sample).</div>
+  <div id="ca-calc" class="calc"></div>
+  <button class="ca-btn" id="ca-analyze">Generate diagnostic report →</button>
+</div>
+
+<style>
+.notice{text-align:center;color:#555;font-size:13px;line-height:1.45;margin:2px 8px 14px}
+.notice a{color:#333;text-decoration:underline}
+.ts{text-align:center;color:#777;font-size:12px;margin:8px 0}
+.msgs{display:flex;flex-direction:column;gap:4px}
+.mrow{display:flex;gap:10px;align-items:flex-end;margin:6px 0}
+.mrow.u{justify-content:flex-end}
+.who{font-size:12px;color:#6b5a61;margin:0 0 3px 44px}
+.ava{width:34px;height:34px;border-radius:8px;background:var(--pk3);flex:none;display:grid;place-items:center}
+.m{max-width:80%;padding:10px 14px;border-radius:18px;line-height:1.5;white-space:pre-wrap}
+.mrow.a .m{background:#f3f3f5;color:#222}
+.mrow.u .m{background:var(--pk);color:#fff;border-bottom-right-radius:6px}
+.m .cite{display:block;font-size:11px;color:#7a6a70;margin-top:6px}
+.mt{font-size:11px;color:#888;margin:2px 0 0 44px}.mrow.u+.mt{text-align:right;margin-right:4px}
+.mrow.a .m.rp{max-width:100%;white-space:normal;background:#fff;border:1px solid #f0dfe5;border-radius:14px;border-bottom-left-radius:6px;padding:12px 14px}
+.rp .lead{margin:0 0 8px}
+.rp h6{font-size:12px;color:var(--pk2);margin:12px 0 6px;font-weight:700}
+.rp ol{margin:0;padding:0;list-style:none;counter-reset:d}
+.rp ol li{counter-increment:d;display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:2px 8px;padding:7px 0;border-top:1px solid #f6ecf0;align-items:baseline}
+.rp ol li::before{content:counter(d);color:var(--mut);font-size:12px}
+.rp ol li small{grid-column:2/4;color:#6b5a61;font-size:12px;line-height:1.4}
+.lk{font-size:11px;font-weight:700;border-radius:10px;padding:1px 8px;white-space:nowrap}
+.lk.high{background:#fde2dd;color:var(--bad)}.lk.mod{background:#fdf0d5;color:#9a6a0c}.lk.ro{background:#e8eef8;color:#2557a8}
+.rp .acts2{display:grid;gap:6px}
+.rp .acts2 div{background:#fcf7f9;border-radius:8px;padding:7px 10px}
+.rp .acts2 b{display:block;font-size:12px;color:#2a1d22;margin-bottom:2px}
+.rp .acts2 ul{margin:0;padding-left:18px;font-size:13px}
+.rp .cav{font-size:11px;color:var(--mut);margin:10px 0 0}
+.rp .ra{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.rp .ra button{border:1px solid var(--pk4);background:#fff;color:var(--pk2);border-radius:16px;padding:6px 12px;font-size:13px;font-weight:600}
+.rp .ra button:hover{background:var(--pk3)}
+.trace{margin-top:10px;font-size:12px;color:#5b4650}
+.trace>summary{cursor:pointer;color:var(--pk2);font-weight:600}
+.trace ol{margin:8px 0 0;padding-left:18px}.trace li{margin-bottom:8px}
+.trace .tms{color:var(--mut)}.trace pre{white-space:pre;overflow-x:auto;background:#2a1d22;color:#fbe9ef;padding:8px;border-radius:6px;font-size:11px;margin:4px 0}
+.trace .chk{font-size:11px;color:#6b5a61;margin-top:3px}
+.mrow.a .m.wide{max-width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.chip{border:1px solid var(--pk4);color:var(--pk2);background:#fff;border-radius:16px;padding:6px 11px;font-size:13px}
+.chip:hover{background:var(--pk3)}
+.typing{display:inline-flex;gap:3px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--pk);animation:bl 1s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes bl{50%{opacity:.25}}
+</style>
+<div class="ca-v" id="ca-chat">
+  <p class="notice">This chat is logged to the hospital's secure audit service and handled under its <a href="#">Privacy Notice</a>.</p>
+  <div class="msgs" id="ca-msgs"></div>
+  <div class="chips" id="ca-chips"></div>
+</div>
+
+<style>
+.src{background:#fff;border:1px solid #f0dfe5;border-radius:12px;padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.src .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700}
+.src small{color:var(--mut);display:block}
+.ok{color:var(--good);font-weight:600;font-size:12px;white-space:nowrap}
+</style>
+<div class="ca-v" id="ca-src"><div id="ca-srcs"></div>
+  <p class="legend">Records are de-duplicated by patient identity match, then values are normalised to common units before percentiles are computed. Demo only — connection status and record counts are sample data.</p></div>
+  </div>
+
+<style>
+.ca-in{padding:12px 14px 14px;background:#fff}
+.ca-in form{display:flex;align-items:center;gap:8px;border:2px solid var(--pk);border-radius:28px;padding:6px 6px 6px 14px}
+.ca-in form:focus-within{box-shadow:0 0 0 4px var(--pk3)}
+.ca-in .clip{background:none;border:0;color:#444;padding:4px;display:grid}
+.ca-in input{flex:1;border:0;outline:0;font:16px/1.3 inherit;padding:8px 2px;background:none}
+.ca-in .send{border:0;background:var(--pk);color:#fff;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ca-in .send:hover{background:var(--pk2)}
+</style>
+  <div class="ca-in"><form id="ca-form">
+    <button type="button" class="clip" aria-label="Attach file"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 12V7a4 4 0 018 0v10a6 6 0 01-12 0V8"/></svg></button>
+    <input id="ca-q" placeholder="Type a message" aria-label="Message" autocomplete="off">
+    <button class="send" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button>
+  </form></div>
+</aside>
+
+<!-- AGENT_BOOT -->
+<script>
+{
+/* ---------- EHR demo data (fictional) ---------- */
+const encs=[
+ {g:'Today'},
+ {w:'Today',t:'Office Visit',by:'Me',d:'Fatigue; Annual exam',dx:['Annual physical exam','Fatigue','Prediabetes','Elevated blood pressure'],v:'BP 132/84 Pulse 92 Temp 36.7 °C Wt 76.2 kg BMI 27.9'},
+ {g:'Recent Visits'},
+ {w:'10/03/2026',t:'ED',by:'Swedish ED – Chen, L',ext:1,d:'Palpitations, dizziness',dx:['Palpitations','Anemia, unspecified'],v:'BP 128/80 Pulse 112 Hgb 10.4 g/dL'},
+ {w:'08/14/2026',t:'Office Visit',by:'EvergreenHealth Women\'s Care – Ortiz, M',ext:1,d:'PCOS follow-up',dx:['Polycystic ovary syndrome'],v:'HbA1c 6.1 % Ferritin 9 ng/mL'},
+ {w:'06/18/2026',t:'Lab Visit',by:'Virginia Mason – Lab',ext:1,d:'Lipid panel',dx:['Screening for lipid disorders'],v:'LDL 138 mg/dL HDL 46 mg/dL'},
+ {g:'6 Months Ago'},
+ {w:'05/02/2026',t:'Office Visit',by:'Me',d:'Elevated blood pressure',dx:['Elevated blood pressure'],v:'BP 130/82'},
+ {g:'1 Year Ago'},
+ {w:'11/20/2025',t:'Office Visit',by:'Me',d:'Annual exam',dx:['Annual physical exam','Overweight'],v:'HbA1c 5.7 % BMI 26.9'}];
+const probs=[['Iron deficiency anemia','New','Swedish','10/03/2026','10/03/2026',1],['Polycystic ovary syndrome','New','EvergreenHealth','08/14/2026','08/14/2026',1],['Prediabetes','On Chart','Local Medical Record','11/20/2025','08/14/2026'],['Elevated blood pressure','On Chart','Local Medical Record','05/02/2026','05/02/2026']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+$('encs').innerHTML=encs.map((e,i)=>e.g?`<tr class="grp"><td colspan="4">${e.g}</td></tr>`:`<tr class="enc" data-i="${i}"><td>${e.w}</td><td>${e.t}</td><td>${esc(e.by)} ${e.ext?'<span class="ext" title="Outside record">ℯ</span>':''}</td><td>${esc(e.d)}</td></tr>`).join('');
+const showEnc=i=>{const e=encs[i];document.querySelectorAll('tr.enc').forEach(r=>r.classList.toggle('sel',+r.dataset.i===i));
+ $('prev').innerHTML=`<h3>${e.t}</h3><div style="color:var(--mut)">${e.w} · ${esc(e.by)}</div><h5>Visit Diagnoses</h5>${e.dx.map(esc).join('<br>')}<h5>Additional Documentation</h5>Vitals: ${esc(e.v)}<br>Encounter Info: <a href="#">Billing Info</a>, <a href="#">History</a>, <a href="#">Allergies</a>`};
+$('encs').addEventListener('click',ev=>{const r=ev.target.closest('tr.enc');if(r)showEnc(+r.dataset.i)});showEnc(1);
+$('probs').innerHTML=probs.map(p=>`<tr><td><b class="${p[5]?'new':''}">${esc(p[0])}</b></td><td class="${p[5]?'new':''}">${p[1]}</td><td>${esc(p[2])}</td><td>${p[3]}</td><td>${p[4]}</td></tr>`).join('');
+document.querySelectorAll('.act').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.act').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+ const id=b.dataset.p;if(id==='cr'||id==='rc')$('p-'+id).classList.add('on');else{$('otherT').textContent=b.textContent;$('p-other').classList.add('on')}}));
+
+/* ---------- AGENT: config + merged-patient context ---------- */
+window.ClinicalAgent={
+  config:{endpoint:null /* e.g. '/api/agent/chat' — when set, messages are POSTed here */, botName:'Nora (Clinical Assistant)'},
+  patient:{name:'Emily Carter',sex:'F',age:30,mrn:'004417285'},
+  sources:[{n:'UW Medicine',k:'Local EHR · FHIR R4',c:'#4b2e83',r:186},{n:'Swedish',k:'Health information exchange',c:'#2f6fae',r:41},{n:'EvergreenHealth',k:'CCD document feed',c:'#2e8b57',r:27},{n:'Virginia Mason',k:'Health information exchange',c:'#d94a7b',r:12}],
+  // Raw merged data. key is used by the calculators below. pct = age/sex percentile (sample).
+  raw:{
+   'Vitals':[
+    {k:'ht',n:'Height',v:165.3,u:'cm',src:'UW Medicine',d:'12/05/2026'},
+    {k:'wt',n:'Weight',v:76.2,u:'kg',src:'UW Medicine',d:'12/05/2026',pct:71},
+    {k:'waist',n:'Waist circumference',v:89,u:'cm',ref:'<88',f:'H',src:'UW Medicine',d:'12/05/2026'},
+    {k:'sbp',n:'Systolic BP',v:132,u:'mmHg',ref:'<120',f:'H',src:'UW Medicine',d:'12/05/2026',pct:86},
+    {k:'dbp',n:'Diastolic BP',v:84,u:'mmHg',ref:'<80',f:'H',src:'UW Medicine',d:'12/05/2026',pct:80},
+    {k:'hr',n:'Heart rate',v:92,u:'bpm',ref:'60–100',src:'UW Medicine',d:'12/05/2026'},
+    {k:'rr',n:'Respiratory rate',v:16,u:'/min',ref:'12–20',src:'UW Medicine',d:'12/05/2026'},
+    {k:'temp',n:'Temperature',v:36.7,u:'°C',src:'UW Medicine',d:'12/05/2026'},
+    {k:'spo2',n:'SpO₂',v:98,u:'%',ref:'≥95',src:'UW Medicine',d:'12/05/2026'}],
+   'Labs':[
+    {k:'tc',n:'Total cholesterol',v:214,u:'mg/dL',ref:'<200',f:'H',src:'Virginia Mason',d:'06/18/2026'},
+    {k:'hdl',n:'HDL cholesterol',v:46,u:'mg/dL',ref:'≥50',f:'L',src:'Virginia Mason',d:'06/18/2026'},
+    {k:'ldl',n:'LDL cholesterol',v:138,u:'mg/dL',ref:'<100',f:'H',src:'Virginia Mason',d:'06/18/2026',pct:82},
+    {k:'tg',n:'Triglycerides',v:150,u:'mg/dL',ref:'<150',f:'H',src:'Virginia Mason',d:'06/18/2026'},
+    {k:'fpg',n:'Fasting glucose',v:108,u:'mg/dL',ref:'70–99',f:'H',src:'EvergreenHealth',d:'08/14/2026'},
+    {k:'a1c',n:'HbA1c',v:6.1,u:'%',ref:'<5.7',f:'H',src:'EvergreenHealth',d:'08/14/2026',pct:91},
+    {k:'scr',n:'Creatinine',v:0.78,u:'mg/dL',ref:'0.51–0.95',src:'Swedish',d:'10/03/2026'},
+    {k:'hgb',n:'Hemoglobin',v:10.4,u:'g/dL',ref:'12.0–15.5',f:'L',src:'Swedish',d:'10/03/2026',pct:6},
+    {k:'mcv',n:'MCV',v:74,u:'fL',ref:'80–100',f:'L',src:'Swedish',d:'10/03/2026'},
+    {k:'fer',n:'Ferritin',v:9,u:'ng/mL',ref:'15–150',f:'L',src:'EvergreenHealth',d:'08/14/2026',pct:4},
+    {k:'fe',n:'Serum iron',v:38,u:'µg/dL',ref:'50–170',f:'L',src:'EvergreenHealth',d:'08/14/2026'},
+    {k:'tibc',n:'TIBC',v:450,u:'µg/dL',ref:'250–425',f:'H',src:'EvergreenHealth',d:'08/14/2026'}],
+   'Cardiovascular risk inputs':[
+    {k:'age',n:'Age',v:30,u:'y',src:'UW Medicine'},
+    {k:'female',n:'Sex',v:1,t:'Female',src:'UW Medicine'},
+    {k:'smk',n:'Current smoking',v:0,t:'No (never)',src:'UW Medicine'},
+    {k:'dm',n:'Diabetes',v:0,t:'No (prediabetes)',src:'EvergreenHealth'},
+    {k:'bptx',n:'On BP medication',v:0,t:'No',src:'4 sources merged'},
+    {k:'statin',n:'On statin',v:0,t:'No',src:'4 sources merged'},
+    {k:'fhx',n:'Family history of early ASCVD',v:1,t:'Yes — father MI at 52',src:'UW Medicine'}]
+  },
+  flags:['Hemoglobin fell 12.6 → 10.4 g/dL and ferritin is 9 ng/mL — only visible once outside labs are merged','HbA1c rising 5.7 → 6.1 % with new PCOS diagnosis at outside clinic','ED visit 10/03 for palpitations at Swedish — not yet reconciled']
+};
+const A=window.ClinicalAgent;
+// When served by the backend, live data replaces the sample data above.
+const BOOT=window.__AGENT_BOOT__;
+if(BOOT&&BOOT.agent){Object.assign(A,BOOT.agent);A.trace=BOOT.pipeline}
+const ord=n=>{n=Math.round(n);const v=n%100;return n+(v>=11&&v<=13?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'))};
+$('ca-pt').textContent=`${A.patient.name} · ${A.patient.sex}, ${A.patient.age} y · MRN ${A.patient.mrn}`;
+$('ca-flags').innerHTML=A.flags.map(f=>`<div>• ${esc(f)}</div>`).join('');
+const spark=t=>{const w=60,h=18,mn=Math.min(...t),mx=Math.max(...t),r=mx-mn||1;const pts=t.map((v,i)=>`${(i/(t.length-1||1)*w).toFixed(1)},${(h-2-(v-mn)/r*(h-4)).toFixed(1)}`).join(' ');return `<svg class="spark" width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#d94a7b" stroke-width="1.6"/></svg>`};
+const V={};Object.values(A.raw).flat().forEach(x=>V[x.k]=x.v);
+$('ca-raw').innerHTML=Object.entries(A.raw).map(([g,rows])=>`<details class="rgrp" open><summary>${esc(g)} <span style="font-weight:400;color:var(--mut);margin-left:auto;margin-right:8px">${rows.length}</span></summary><div class="tiles">${rows.map(x=>`<div class="tl ${x.f||''}" title="${esc(x.src)}${x.d?' · '+x.d:''}">${x.f?`<span class="fl ${x.f}">${x.f}</span>`:''}<span class="k">${esc(x.n)}</span><span class="v${x.t?' t':''}">${x.t?esc(x.t):x.v+' <small>'+esc(x.u)+'</small>'}</span><span class="r">${x.pct!=null?`<span class="pc">${ord(x.pct)} pct</span><br>`:''}${x.ref?'ref '+esc(x.ref)+'<br>':''}${esc(x.src)}${x.d?' · '+x.d.slice(0,5):''}</span></div>`).join('')}</div></details>`).join('');
+
+/* ---- calculators: each returns value, formula, substitution, interpretation ---- */
+const r1=(x,d=1)=>Number(x.toFixed(d));
+const MG=0.02586; // mg/dL → mmol/L for cholesterol
+function egfr(){const k=V.female?0.7:0.9,a=V.female?-0.241:-0.302,q=V.scr/k;return 142*Math.min(q,1)**a*Math.max(q,1)**-1.2*0.9938**V.age*(V.female?1.012:1)}
+// AHA PREVENT base model, female coefficients (Khan et al., Circulation 2024). Order matches terms below.
+const PV={cvd10:[0.793933,0.030524,-0.160686,-0.2394,0.360078,0.86676,0.536074,0.604592,0.043377,0.315167,-0.147765,-0.066361,0.119788,-0.081972,0.030677,-0.094635,-0.27057,-0.078715,-0.163781,-3.307728],
+ asc10:[0.719883,0.117697,-0.151185,-0.083536,0.359285,0.834858,0.483108,0.486462,0.039778,0.226531,-0.059237,-0.039576,0.084442,-0.056784,0.032569,-0.103598,-0.241754,-0.079114,-0.167149,-3.819975],
+ cvd30:[0.550308,0.040979,-0.166331,-0.162865,0.32995,0.679389,0.319611,0.18571,0.055353,0.2894,-0.075688,-0.056367,0.107102,-0.075144,0.030179,-0.099878,-0.320617,-0.160786,-0.145079,-1.318827,-0.092837],
+ asc30:[0.46692,0.12569,-0.154225,-0.001809,0.322949,0.629671,0.268292,0.100106,0.049966,0.187529,0.015248,-0.027612,0.073615,-0.052196,0.031692,-0.10461,-0.272779,-0.153091,-0.129915,-1.974074,-0.089312]};
+function prevent(m){const g=egfr(),a=(V.age-55)/10,nh=(V.tc-V.hdl)*MG-3.5,h=(V.hdl*MG-1.3)/0.3,s1=(Math.min(V.sbp,110)-110)/20,s2=(Math.max(V.sbp,110)-130)/20,e1=(Math.min(g,60)-60)/-15,e2=(Math.max(g,60)-90)/-15;
+ const x=[a,nh,h,s1,s2,V.dm,V.smk,e1,e2,V.bptx,V.statin,V.bptx*s2,V.statin*nh,a*nh,a*h,a*s2,a*V.dm,a*V.smk,a*e1,1,a*a];const c=PV[m];let L=0;c.forEach((b,i)=>L+=b*x[i]);return 100/(1+Math.exp(-L))}
+const PF='logit = Σβᵢxᵢ + c;  risk = eᴸ/(1+eᴸ)\nx: age→(age−55)/10 · nonHDL→mmol−3.5 · HDL→(mmol−1.3)/0.3 · SBP split at 110 per 20 mmHg · eGFR split at 60 per −15 · DM · smoking · BP meds · statin · age interactions';
+const calc=()=>{const bmi=V.wt/(V.ht/100)**2,map=(V.sbp+2*V.dbp)/3,nh=V.tc-V.hdl,g=egfr(),tsat=V.fe/V.tibc*100,tyg=Math.log(V.tg*V.fpg/2);
+ const bpCat=V.sbp>=140||V.dbp>=90?['Stage 2 hypertension','bad']:V.sbp>=130||V.dbp>=80?['Stage 1 hypertension','mid']:V.sbp>=120?['Elevated','mid']:['Normal','good'];
+ const c10=prevent('cvd10'),a10=prevent('asc10'),c30=prevent('cvd30'),a30=prevent('asc30');
+ return [
+ ['Body composition',[
+  {n:'BMI',v:r1(bmi),u:'kg/m²',pct:A.derivedPct?.bmi??74,f:'BMI = weight (kg) / height (m)²',sub:`${V.wt} / ${(V.ht/100).toFixed(3)}² = ${r1(bmi,2)}`,i:bmi>=30?['Obesity (≥30)','bad']:bmi>=25?['Overweight (25–29.9)','mid']:['Normal (18.5–24.9)','good']}]],
+ ['Blood pressure',[
+  {n:'BP category',v:`${V.sbp}/${V.dbp}`,u:'mmHg',pct:A.derivedPct?.bp??86,f:'2025 AHA/ACC: Normal <120/<80 · Elevated 120–129/<80 · Stage 1 130–139 or 80–89 · Stage 2 ≥140 or ≥90',sub:`SBP ${V.sbp}, DBP ${V.dbp}`,i:bpCat}]],
+ ['Lipids',[
+  {n:'Non-HDL cholesterol',v:nh,u:'mg/dL',pct:A.derivedPct?.nonhdl??80,f:'non-HDL = total cholesterol − HDL',sub:`${V.tc} − ${V.hdl} = ${nh}`,i:nh>=160?['≥160 — high','bad']:nh>=130?['130–159 — above goal','mid']:['<130 — at goal','good']}]],
+ ['Kidney & iron',[
+  {n:'eGFR (CKD-EPI 2021)',v:r1(g,0),u:'mL/min/1.73m²',f:'eGFR = 142 × min(Scr/κ,1)^α × max(Scr/κ,1)^−1.200 × 0.9938^age × 1.012[F]\nκ = 0.7 F / 0.9 M · α = −0.241 F / −0.302 M',sub:`Scr ${V.scr}, age ${V.age}, female → ${r1(g,1)}`,i:g>=90?['G1 — normal','good']:g>=60?['G2 — mildly decreased','mid']:['G3+ — CKD range','bad']},
+  {n:'Transferrin saturation',v:r1(tsat),u:'%',f:'TSAT = serum iron / TIBC × 100',sub:`${V.fe} / ${V.tibc} × 100 = ${r1(tsat)}`,i:tsat<20?['<20% — consistent with iron deficiency','bad']:['20–50%','good']}]],
+ ['Cardiovascular risk (AHA PREVENT, base model)',[
+  {n:'10-yr total CVD risk',v:r1(c10),u:'%',f:PF,sub:`female, 30 y, TC ${V.tc}, HDL ${V.hdl}, SBP ${V.sbp}, eGFR ${r1(g,0)}, no DM/smoking/meds`,i:c10>=7.5?['≥7.5% — increased risk (2025 BP guideline threshold)','bad']:['<7.5% — below BP-treatment risk threshold','good']},
+  {n:'30-yr total CVD risk',v:r1(c30),u:'%',f:'30-yr model adds an age² term',sub:'',i:['Long-term view — most useful under age 40; note family history is a risk enhancer not in PREVENT','mid']}]]]};
+const band=p=>p<50?'good':p<80?'mid':'bad';
+const card=x=>`<div class="ind"><div class="t"><span class="n">${esc(x.n)}</span><span class="val">${esc(x.v)} <span class="u">${esc(x.u)}</span></span></div>
+ ${x.pct!=null?`<div class="track"><i style="left:${x.pct}%"></i></div><div class="meta"><span class="pct ${band(x.pct)}">${ord(x.pct)} pct</span></div>`:''}
+ <div class="i ${x.i[1]}">● ${esc(x.i[0])}</div></div>`;
+A.computed=calc();
+$('ca-calc').innerHTML=A.computed.map(([g,xs])=>`<h5>${esc(g)}</h5>${xs.map(card).join('')}`).join('');
+$('ca-srcs').innerHTML=A.sources.map(s=>`<div class="src"><div class="ic" style="background:${s.c}">${esc(s.n[0])}</div><div><b>${esc(s.n)}</b><small>${esc(s.k)} · ${s.r} records</small></div><span class="ok">● Synced</span></div>`).join('');
+
+/* ---------- AGENT: open/close, menu, tabs ---------- */
+const panel=$('ca'),fab=$('ca-fab'),dd=$('ca-dd');
+const open=o=>{panel.classList.toggle('open',o);fab.classList.toggle('open',o);panel.setAttribute('aria-hidden',!o);fab.setAttribute('aria-expanded',o);fab.setAttribute('aria-label',o?'Close clinical agent':'Open clinical agent');if(!o)dd.classList.remove('on');else $('ca-q').focus()};
+fab.addEventListener('click',()=>open(!panel.classList.contains('open')));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open')){open(false);fab.focus()}});
+$('ca-more').addEventListener('click',e=>{e.stopPropagation();dd.classList.toggle('on')});
+document.addEventListener('click',()=>dd.classList.remove('on'));
+dd.addEventListener('click',e=>{const a=e.target.dataset.a;if(a==='close')open(false);if(a==='clear'){history.length=0;$('ca-msgs').innerHTML='';greet()}if(a==='refresh'){tab('src');document.querySelectorAll('.ok').forEach(x=>{x.textContent='● Syncing…';setTimeout(()=>x.textContent='● Synced',900)})}});
+const tab=v=>{const b=$('ca-b');requestAnimationFrame(()=>b.scrollTop=v==='chat'?b.scrollHeight:0);document.querySelectorAll('.ca-tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.ca-v').forEach(x=>x.classList.toggle('on',x.id==='ca-'+v))};
+document.querySelectorAll('.ca-tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.v)));
+
+/* ---------- AGENT: chat ---------- */
+const sugg=['Why iron deficiency first?','What changed at outside hospitals?','Draft an assessment & plan','Explain metabolic syndrome criteria'];
+$('ca-chips').innerHTML=sugg.map(s=>`<button class="chip">${esc(s)}</button>`).join('');
+$('ca-chips').addEventListener('click',e=>{if(e.target.classList.contains('chip'))ask(e.target.textContent)});
+const history=[];
+const now=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const botAva='<div class="ava"><svg width="20" height="20" viewBox="0 0 24 24" fill="#d94a7b"><path d="M12 2c4 2 7 2 9 2 0 10-3 15-9 18C6 19 3 14 3 4c2 0 5 0 9-2z"/></svg></div>';
+const add=(who,html)=>{const box=$('ca-msgs');
+  if(who==='a'){const n=document.createElement('div');n.className='who';n.textContent=A.config.botName;box.appendChild(n)}
+  const row=document.createElement('div');row.className='mrow '+who;row.innerHTML=(who==='a'?botAva:'')+`<div class="m">${html}</div>`;box.appendChild(row);
+  const t=document.createElement('div');t.className='mt';t.textContent=now();box.appendChild(t);
+  if($('ca-chat').classList.contains('on'))$('ca-b').scrollTop=$('ca-b').scrollHeight;return row.querySelector('.m')};
+// "How I got this": the six pipeline stages returned by the backend.
+function traceHTML(tr){const ms=tr.reduce((a,s)=>a+s.ms,0);
+  return `<details class="trace"><summary>How I got this · ${tr.length} steps · ${ms} ms</summary><ol>${tr.map(s=>`<li><b>${esc(s.title)}</b> <span class="tms">${s.ms} ms${s.llm?' · '+esc(s.llm.map(l=>l.model).join(', ')):''}</span><div>${esc(s.summary)}</div>${s.sql&&s.sql.length?`<details><summary>SQL (${s.sql.length})</summary>${s.sql.map(q=>`<pre>-- ${esc(q.name)}${q.purpose?': '+esc(q.purpose):''}\n${esc(q.sql)}</pre>`).join('')}</details>`:''}${s.checks?`<div class="chk">${Object.entries(s.checks).map(([n,cs])=>`${esc(n)}: ${cs.map(c=>(c.ok?'✓ ':'✗ ')+esc(c.check)).join(' · ')}`).join('<br>')}</div>`:''}${s.candidates?`<div class="chk">${s.candidates.map(c=>`${c.linked?'✓':'✗'} ${esc(c.hospital)} ${esc(c.patient_id)} — ${esc(c.name)}, ${esc(c.dob)} (${esc(c.reason)})`).join('<br>')}</div>`:''}</li>`).join('')}</ol></details>`}
+function buildReport(){
+  const tsat=r1(V.fe/V.tibc*100),c=Object.fromEntries(A.computed.flatMap(g=>g[1]).map(x=>[x.n,x])),
+   ms=[V.waist>88,V.tg>=150,V.hdl<50,V.sbp>=130||V.dbp>=85,V.fpg>=100].filter(Boolean).length;
+  let dx=[
+   ['high','Iron deficiency anemia',`Hgb ${V.hgb} g/dL, MCV ${V.mcv} fL, ferritin ${V.fer} ng/mL, transferrin saturation ${tsat}% — microcytic pattern with depleted iron stores`],
+   ['high','Prediabetes with insulin resistance (PCOS)',`HbA1c ${V.a1c}%, fasting glucose ${V.fpg} mg/dL; PCOS newly diagnosed at EvergreenHealth`],
+   [ms>=3?'high':'mod','Metabolic syndrome',`${ms} of 5 criteria met: waist ${V.waist} cm, TG ${V.tg}, HDL ${V.hdl}, BP ${V.sbp}/${V.dbp}, glucose ${V.fpg}`],
+   ['mod','Stage 1 hypertension',`Office BP ${V.sbp}/${V.dbp} mmHg; single reading — confirm with home or ambulatory BP`],
+   ['ro','Thyroid dysfunction',`Fatigue and palpitations; no TSH on record in any of the 4 sources`],
+   ['ro','Arrhythmia',`Palpitations with HR 112 at Swedish ED; sinus tachycardia from anemia most likely`],
+   ['ro','Source of iron loss (heavy menses, celiac disease, GI loss)',`Cause of iron deficiency not documented`]];
+  let todo=[['Order',['CBC with reticulocyte count, repeat iron panel','TSH','Urine hCG before starting new medication','12-lead ECG','tTG-IgA if no menstrual explanation','Urine albumin-to-creatinine ratio']],
+   ['Treat',['Start oral iron replacement','Lifestyle plan: diet, weight, 150 min/week activity','Consider metformin for PCOS with prediabetes']],
+   ['Follow up',['Home BP log for 1–2 weeks','Recheck hemoglobin and ferritin in 6–8 weeks','Repeat HbA1c in 3–6 months','Close care gap: cervical cancer screening']]];
+  const lk={high:'High',mod:'Moderate',ro:'Rule out'};
+  let lead=`Based on the merged data from 4 health systems, these are the most likely explanations for ${A.patient.name}'s fatigue and what to do next. Short-term cardiovascular risk is low (PREVENT 10-yr ${c['10-yr total CVD risk'].v}%), but metabolic syndrome and a family history of early MI raise her long-term risk (30-yr ${c['30-yr total CVD risk'].v}%).`;
+  if(A.report){dx=A.report.conditions;todo=A.report.steps;lead=A.report.lead}
+  const html=`<p class="lead">${esc(lead)}</p><h6>Possible conditions</h6><ol>${dx.map(d=>`<li><b>${esc(d[1])}</b><span class="lk ${d[0]}">${lk[d[0]]}</span><small>${esc(d[2])}</small></li>`).join('')}</ol>
+   <h6>Recommended next steps</h6><div class="acts2">${todo.map(([g,xs])=>`<div><b>${g}</b><ul>${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>
+   <p class="cav">Decision support for clinician review — not a diagnosis.${A.report?'':' Sample data.'}</p>${A.trace?traceHTML(A.trace):''}
+   <div class="ra"><button data-act="note">Insert into note</button><button data-act="copy">Copy</button></div>`;
+  const text=`Diagnostic report — ${A.patient.name}\n${lead}\n\nPossible conditions:\n${dx.map((d,i)=>`${i+1}. ${d[1]} (${lk[d[0]]}) — ${d[2]}`).join('\n')}\n\nNext steps:\n${todo.map(([g,xs])=>g+': '+xs.join('; ')).join('\n')}`;
+  return {html,text};
+}
+let REP;
+const greet=()=>{const ts=document.createElement('div');ts.className='ts';ts.textContent=now();$('ca-msgs').appendChild(ts);REP=buildReport();const m=add('a',REP.html);m.classList.add('rp');history.push({role:'assistant',content:REP.text})};
+greet();
+$('ca-msgs').addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;
+  if(b.dataset.act==='note'){const n=$('note');n.value=(n.value?n.value+'\n\n':'')+REP.text;b.textContent='✓ Inserted'}
+  else{try{await navigator.clipboard.writeText(REP.text);b.textContent='✓ Copied'}catch{b.textContent='Copy blocked'}}
+  setTimeout(()=>b.textContent=b.dataset.act==='note'?'Insert into note':'Copy',1600)});
+// Replace the mock with your backend: POST {messages, context} -> {reply, citations[]}
+async function callAgent(messages){
+  if(A.config.endpoint){const r=await fetch(A.config.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,context:{patient:A.patient,raw:A.raw,computed:A.computed,flags:A.flags}})});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+  await new Promise(r=>setTimeout(r,900));const q=messages.at(-1).content.toLowerCase();
+  if(q.includes('metabolic'))return{reply:'Metabolic syndrome = any 3 of 5 (women): waist >88 cm, TG ≥150 mg/dL, HDL <50 mg/dL, BP ≥130/85 mmHg, fasting glucose ≥100 mg/dL.\n\nEmily meets all 5: waist 89, TG 150, HDL 46, BP 132/84, glucose 108.',citations:['UW Medicine vitals 12/05/2026','Virginia Mason lipids 06/18/2026','EvergreenHealth labs 08/14/2026']};
+  if(q.includes('iron')||q.includes('tired')||q.includes('fatigue'))return{reply:'Most likely contributor: iron deficiency anemia. Hemoglobin dropped 12.6 → 10.4 g/dL (6th percentile for women her age) and ferritin is 9 ng/mL (4th pct). The ED visit for palpitations with HR 112 fits.\n\nAlso consider: rising HbA1c with PCOS (insulin resistance), thyroid — no TSH on record in any source.\n\nSuggest: CBC with indices, iron panel, TSH; ask about heavy menstrual bleeding.',citations:['Swedish ED labs 10/03/2026','EvergreenHealth labs 08/14/2026']};
+  if(q.includes('outside')||q.includes('changed'))return{reply:'Three outside encounters since the last visit:\n• 10/03 Swedish ED — palpitations and dizziness, HR 112, Hgb 10.4.\n• 08/14 EvergreenHealth — new PCOS diagnosis, HbA1c 6.1 %, ferritin 9.\n• 06/18 Virginia Mason lab — LDL 138 mg/dL.\nNeither new diagnosis is on the local problem list yet.',citations:['Swedish ED note','EvergreenHealth CCD','Virginia Mason lab']};
+  if(q.includes('plan'))return{reply:'Assessment & Plan (draft)\n1. Iron deficiency anemia — iron panel, CBC; start oral iron; evaluate menstrual losses.\n2. Prediabetes with PCOS — lifestyle counselling; consider metformin; repeat A1c in 3 months.\n3. Elevated BP (SBP 132) — home BP log, recheck in 4–6 weeks.\n4. LDL 138 — lifestyle; recheck lipids in 12 months.\n5. Care gap — cervical cancer screening due.',citations:['UW Medicine','Swedish','EvergreenHealth','Virginia Mason labs 06/18/2026']};
+  return{reply:'30-year-old woman presenting with fatigue. Merged data shows three things the local chart alone misses: new iron deficiency anemia (Hgb 10.4, ferritin 9), HbA1c rising to 6.1 % alongside a new PCOS diagnosis, and a recent ED visit for palpitations. BMI and BP are in the upper-mid range for her age.',citations:['UW Medicine','Swedish','EvergreenHealth','Virginia Mason']};
+}
+async function ask(q){q=q.trim();if(!q)return;tab('chat');add('u',esc(q));history.push({role:'user',content:q});
+  const t=add('a','<span class="typing"><i></i><i></i><i></i></span>');
+  try{const r=await callAgent(history);history.push({role:'assistant',content:r.reply});t.innerHTML=esc(r.reply)+(r.citations?.length?`<span class="cite">Sources: ${r.citations.map(esc).join(' · ')}</span>`:'')+(r.pipeline?`<div style="white-space:normal">${traceHTML(r.pipeline)}</div>`:'');if(r.pipeline)t.classList.add('wide')}
+  catch(err){t.textContent='Agent unavailable: '+err.message}
+  $('ca-b').scrollTop=$('ca-b').scrollHeight}
+$('ca-form').addEventListener('submit',e=>{e.preventDefault();const v=$('ca-q').value;$('ca-q').value='';ask(v)});
+$('ca-analyze').addEventListener('click',()=>tab('chat'));
+}
+</script>
+</body>
+</html>

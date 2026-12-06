@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      AGENT_PASSWORD: agent_reader
+    volumes:
+      - ./db:/db:ro
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      # TCP check against the hub: only passes after init scripts have finished
+      test: ["CMD-SHELL", "psql -h localhost -U postgres -d agent_hub -tAc 'SELECT 1 FROM hub.hospitals LIMIT 1' | grep -q 1"]
+      interval: 3s
+      retries: 40
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://agent_reader:agent_reader@db:5432/agent_hub
+      MOCK_LLM_LATENCY_MS: "150"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
