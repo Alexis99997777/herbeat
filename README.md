@@ -9,10 +9,10 @@ All patient data is synthetic. The reference population used for percentiles is 
 ## Architecture: one stage per file
 
 ```
-① patient information ──► ② filter schema model ──► ③ sql generate model ──► ④ validation ──► ⑤ PostgreSQL ──► ⑥ answer summary
-     s1_patient.py           s2_schema.py               s3_sqlgen.py             s4_validate.py    s5_execute.py     s6_summary.py
-                             + vector_index.py          (Claude)                 (sqlglot +        (postgres_fdw     (Claude)
-                             (schema vector index)                                EXPLAIN)          + percentiles)
+① patient info ──► ② filter schema ──► ③ sql generate ──► ④ validation ──► ⑤ PostgreSQL ──► ⑥ answer summary ──► ⑦ verify
+   s1_patient.py     s2_schema.py       s3_sqlgen.py        s4_validate.py    s5_execute.py     s6_summary.py         s7_verify.py
+                     + vector_index.py  (Claude)            (sqlglot +        (postgres_fdw     (Claude)              (facts + coverage
+                     (schema vectors)                        EXPLAIN)          + percentiles)                          + safety rules)
 ```
 
 | Stage | What it does | File |
@@ -23,8 +23,9 @@ All patient data is synthetic. The reference population used for percentiles is 
 | ④ validation | Parses with sqlglot, then checks each rule: single statement, read-only, only accesses whitelisted schemas, no blacklisted functions, every hospital table is filtered by patient_id. If all checks pass, runs a PostgreSQL `EXPLAIN`. | `app/pipeline/s4_validate.py` |
 | ⑤ send to PostgreSQL | Executes in a read-only transaction with a statement timeout. The central hub accesses the 4 hospital databases via `postgres_fdw`. Derived values such as BMI and non-HDL trigger an additional SQL query to compute their percentile. | `app/pipeline/s5_execute.py` |
 | ⑥ generate answer summary | Claude writes the answer or diagnostic report from the merged Facts (not raw data rows). Every value is annotated with its source hospital and date. | `app/pipeline/s6_summary.py`, `app/mock_responses.py` |
+| ⑦ verify | Deterministic post-check on the generated text, no LLM. Three layers: (1) every `<number> <unit>` in the summary must match a value in Facts within tolerance; (2) every abnormal lab (above `ref_high` / below `ref_low`) must be mentioned; (3) a small contraindication table flags unsafe combinations (ACE inhibitor + pregnancy, metformin at eGFR <30, statin during lactation, NSAID at eGFR <60). Returns `{ok, verified_claims, unverified_claims, uncovered_flags, safety_warnings}`. | `app/pipeline/s7_verify.py` |
 
-Every API response includes a `pipeline` field containing the duration, summary, SQL, validation result, and model prompt for each stage. The frontend displays this under "How I got this" below each answer.
+Every API response includes a `pipeline` field containing the duration, summary, SQL, validation result, model prompt, and the verification report for each stage. The frontend displays this under "How I got this" below each answer.
 
 ### Database (happy path: all 4 hospitals use PostgreSQL with identical schemas)
 
@@ -123,7 +124,7 @@ Required output fields per task:
 | `summarize` | `{reply, citations}` |
 | `report` | `{lead, conditions, steps, findings}` |
 
-SQL produced by a real model still passes through stage ④ validation — that layer does not need to change.
+SQL produced by a real model still passes through stage ④ validation, and generated prose still passes through stage ⑦ verification — both layers are deterministic and do not need to change when the LLM is swapped.
 
 ## Adding a Hospital
 
@@ -144,7 +145,7 @@ app/
   clinical.py           BMI, blood pressure staging, eGFR (CKD-EPI 2021), transferrin saturation, metabolic syndrome, AHA PREVENT
   frontend_adapter.py   Transforms data into the format expected by window.Herbeat on the frontend
   catalog.py            Indicator codes, display names, search synonyms
-  pipeline/             Stages s1 – s6
+  pipeline/             Stages s1 – s7 (s7 = deterministic verifier: facts + coverage + safety)
   static/index.html     Frontend page (same as the artifact; replaced with real data when served by the backend)
 db/
   setup.sh              Creates all 4 hospital databases + central hub
