@@ -1,5 +1,5 @@
 """Shapes pipeline output into the exact objects the frontend widget reads
-(window.ClinicalAgent: patient, sources, raw, flags, report, derivedPct)."""
+(window.Herbeat: patient, sources, raw, flags, report, derivedPct)."""
 from .catalog import DISPLAY_ORDER, MEASURES
 from .facts import num
 

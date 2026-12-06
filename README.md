@@ -1,4 +1,4 @@
-# Clinical Agent Backend (Mock LLM)
+# Herbeat Backend (Mock LLM)
 
 A physician-facing agent backend for patient consultations. It locates the same patient across 4 hospital databases, merges the data, computes clinical indicators and population percentiles, and generates answers and diagnostic reports.
 
@@ -144,7 +144,7 @@ app/
   vector_index.py       Schema vector index (hash bag-of-words + character trigrams, swappable with pgvector)
   facts.py              Query results → merged patient view + derived calculations
   clinical.py           BMI, blood pressure staging, eGFR (CKD-EPI 2021), transferrin saturation, metabolic syndrome, AHA PREVENT
-  frontend_adapter.py   Transforms data into the format expected by window.ClinicalAgent on the frontend
+  frontend_adapter.py   Transforms data into the format expected by window.Herbeat on the frontend
   catalog.py            Indicator codes, display names, search synonyms
   pipeline/             Stages s1 – s6
   static/index.html     Frontend page (same as the artifact; replaced with real data when served by the backend)

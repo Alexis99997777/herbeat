@@ -19,8 +19,8 @@ from . import config, db, pipeline
 from .frontend_adapter import boot, jsonable
 from .pipeline import s2_schema
 
-log = logging.getLogger("clinical-agent")
-app = FastAPI(title="Clinical Agent API (mock LLM)", version="0.1.0")
+log = logging.getLogger("herbeat")
+app = FastAPI(title="Herbeat API (mock LLM)", version="0.1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 STATIC = Path(__file__).parent / "static" / "index.html"

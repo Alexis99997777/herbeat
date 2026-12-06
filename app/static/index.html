@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EHR Workstation + Clinical Agent</title>
+<title>EHR Workstation + Herbeat</title>
 <style>
 /* VOICE: clinical, dense, quiet — a legacy EHR workstation, with one friendly assistant on top
    IDEA: a clinician's chart workspace (sidebar / activity tabs / notes) in the style of a hospital EHR, fictional brand
@@ -146,7 +146,7 @@ tr.enc{cursor:pointer}tr.enc:hover{background:#f2f7fc}tr.enc.sel{background:#cfe
 <div class="bar"><span>+ ADD ORDER</span><span>+ ADD DX (3)</span><span class="sp"></span><span>LEVEL OF SERVICE</span><span>PRINT AVS</span><span>✓ SIGN VISIT</span></div>
 </div>
 
-<!-- ================= CLINICAL AGENT WIDGET (self-contained: copy from here to the end of the script) ================= -->
+<!-- ================= HERBEAT WIDGET (self-contained: copy from here to the end of the script) ================= -->
 <style>
 #ca-fab{position:fixed;right:24px;bottom:24px;width:64px;height:64px;border-radius:50%;border:0;background:var(--pk);color:#fff;box-shadow:0 8px 22px rgba(217,74,123,.42);z-index:1001;display:grid;place-items:center;transition:transform .15s,background .15s}
 #ca-fab:hover{transform:scale(1.06);background:var(--pk2)}
@@ -177,16 +177,16 @@ tr.enc{cursor:pointer}tr.enc:hover{background:#f2f7fc}tr.enc.sel{background:#cfe
 .ca-b{flex:1;overflow:auto;background:#fff}
 .ca-v{display:none;padding:14px 16px}.ca-v.on{display:block}
 </style>
-<button id="ca-fab" aria-label="Open clinical agent" aria-expanded="false" title="Clinical Agent">
+<button id="ca-fab" aria-label="Open Herbeat" aria-expanded="false" title="Herbeat">
   <svg class="ic-open" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="5" width="18" height="10" rx="5"/><path d="M14 15l4 0-1 4z"/></svg>
   <svg class="ic-close" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
   <span class="badge">3</span>
 </button>
-<aside id="ca" aria-label="Clinical agent" aria-hidden="true" role="dialog">
+<aside id="ca" aria-label="Herbeat" aria-hidden="true" role="dialog">
   <div class="ca-h">
     <div class="row">
       <svg class="logo" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#fde8ef"/><path d="M22 9c6 3 10 3 12 3 0 12-4 19-12 23-8-4-12-11-12-23 2 0 6 0 12-3z" fill="#d94a7b"/><path d="M22 16v12M16 22h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
-      <div><b>CareLink Agent</b><small>Merged record · 4 sources · updated just now</small></div>
+      <div><b>Herbeat</b><small>Merged record · 4 sources · updated just now</small></div>
       <div class="ca-menu"><button id="ca-more" aria-label="More options" aria-haspopup="true">⋮</button>
         <div class="ca-dd" id="ca-dd"><button data-a="clear">Regenerate report</button><button data-a="refresh">Re-sync sources</button><button data-a="close">Minimize</button></div></div>
     </div>
@@ -356,7 +356,7 @@ document.querySelectorAll('.act').forEach(b=>b.addEventListener('click',()=>{doc
  const id=b.dataset.p;if(id==='cr'||id==='rc')$('p-'+id).classList.add('on');else{$('otherT').textContent=b.textContent;$('p-other').classList.add('on')}}));
 
 /* ---------- AGENT: config + merged-patient context ---------- */
-window.ClinicalAgent={
+window.Herbeat={
   config:{endpoint:null /* e.g. '/api/agent/chat' — when set, messages are POSTed here */, botName:'Nora (Clinical Assistant)'},
   patient:{name:'Emily Carter',sex:'F',age:30,mrn:'004417285'},
   sources:[{n:'UW Medicine',k:'Local EHR · FHIR R4',c:'#4b2e83',r:186},{n:'Swedish',k:'Health information exchange',c:'#2f6fae',r:41},{n:'EvergreenHealth',k:'CCD document feed',c:'#2e8b57',r:27},{n:'Virginia Mason',k:'Health information exchange',c:'#d94a7b',r:12}],
@@ -396,7 +396,7 @@ window.ClinicalAgent={
   },
   flags:['Hemoglobin fell 12.6 → 10.4 g/dL and ferritin is 9 ng/mL — only visible once outside labs are merged','HbA1c rising 5.7 → 6.1 % with new PCOS diagnosis at outside clinic','ED visit 10/03 for palpitations at Swedish — not yet reconciled']
 };
-const A=window.ClinicalAgent;
+const A=window.Herbeat;
 // When served by the backend, live data replaces the sample data above.
 const BOOT=window.__AGENT_BOOT__;
 if(BOOT&&BOOT.agent){Object.assign(A,BOOT.agent);A.trace=BOOT.pipeline}
@@ -445,7 +445,7 @@ $('ca-srcs').innerHTML=A.sources.map(s=>`<div class="src"><div class="ic" style=
 
 /* ---------- AGENT: open/close, menu, tabs ---------- */
 const panel=$('ca'),fab=$('ca-fab'),dd=$('ca-dd');
-const open=o=>{panel.classList.toggle('open',o);fab.classList.toggle('open',o);panel.setAttribute('aria-hidden',!o);fab.setAttribute('aria-expanded',o);fab.setAttribute('aria-label',o?'Close clinical agent':'Open clinical agent');if(!o)dd.classList.remove('on');else $('ca-q').focus()};
+const open=o=>{panel.classList.toggle('open',o);fab.classList.toggle('open',o);panel.setAttribute('aria-hidden',!o);fab.setAttribute('aria-expanded',o);fab.setAttribute('aria-label',o?'Close Herbeat':'Open Herbeat');if(!o)dd.classList.remove('on');else $('ca-q').focus()};
 fab.addEventListener('click',()=>open(!panel.classList.contains('open')));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open')){open(false);fab.focus()}});
 $('ca-more').addEventListener('click',e=>{e.stopPropagation();dd.classList.toggle('on')});
