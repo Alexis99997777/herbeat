@@ -1,4 +1,4 @@
-# Herbeat Backend (Mock LLM)
+# Herbeat Backend
 
 A physician-facing agent backend for patient consultations. It locates the same patient across 4 hospital databases, merges the data, computes clinical indicators and population percentiles, and generates answers and diagnostic reports.
 
