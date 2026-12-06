@@ -1,0 +1,116 @@
+{
+ "note": "Reporting library. One folder per patient MRN. Add a file to a folder and list it here to give it a title; unlisted files still show up under their file name.",
+ "patients": {
+  "U4827319": {
+   "name": "Emily Carter",
+   "summary": "13 weeks postpartum after preeclampsia with severe features",
+   "documents": [
+    {
+     "title": "Postpartum follow-up record",
+     "kind": "Clinical record",
+     "docx": "Emily_Carter_U4827319_Postpartum_Follow-up_Record.docx",
+     "pdf": "Emily_Carter_U4827319_Postpartum_Follow-up_Record.pdf",
+     "pages": 14,
+     "description": "Full visit record for this patient, split out of the combined “Synthetic Postpartum Follow-up Records (Patients A–D)” document.",
+     "contents": []
+    },
+    {
+     "title": "Source reports",
+     "kind": "Source reports",
+     "docx": "Emily_Carter_U4827319_Source_Reports.docx",
+     "pdf": "Emily_Carter_U4827319_Source_Reports.pdf",
+     "pages": 5,
+     "description": "5 individual reports used as source documents for the merged record.",
+     "contents": [
+      "Laboratory report: preeclampsia evaluation — Pinecrest Regional Medical Center (fictional)",
+      "Laboratory report: complete blood count — Pinecrest Regional Medical Center (fictional)",
+      "Laboratory report: 6-week postpartum visit — Pinecrest Regional Medical Center (fictional)",
+      "Laboratory report: urine studies — UW Medicine (synthetic record)",
+      "Home blood pressure log, 11/11/2026 to 11/24/2026 — Home blood pressure log (patient-entered)"
+     ]
+    }
+   ]
+  },
+  "U3196640": {
+   "name": "Ana Morales",
+   "summary": "About 12 months postpartum after insulin-treated GDM and gestational hypertension",
+   "documents": [
+    {
+     "title": "Postpartum follow-up record",
+     "kind": "Clinical record",
+     "docx": "Ana_Morales_U3196640_Postpartum_Follow-up_Record.docx",
+     "pdf": "Ana_Morales_U3196640_Postpartum_Follow-up_Record.pdf",
+     "pages": 13,
+     "description": "Full visit record for this patient, split out of the combined “Synthetic Postpartum Follow-up Records (Patients A–D)” document.",
+     "contents": []
+    },
+    {
+     "title": "Source reports",
+     "kind": "Source reports",
+     "docx": "Ana_Morales_U3196640_Source_Reports.docx",
+     "pdf": "Ana_Morales_U3196640_Source_Reports.pdf",
+     "pages": 4,
+     "description": "4 individual reports used as source documents for the merged record.",
+     "contents": [
+      "Laboratory report: first prenatal panel — Sound Harbor Women’s Hospital (fictional)",
+      "Glucose tolerance test, 75 g, 2-hour (pregnancy) — Sound Harbor Women’s Hospital (fictional)",
+      "Glucose tolerance test, 75 g, 2-hour (postpartum) — Sound Harbor Women’s Hospital (fictional)",
+      "Home blood pressure log, 11/17/2026 to 11/30/2026 — Home blood pressure log (patient-entered)"
+     ]
+    }
+   ]
+  },
+  "UW-PP3M-2026-0842": {
+   "name": "Grace Lin",
+   "summary": "3 months postpartum, prior diet-controlled GDM",
+   "documents": [
+    {
+     "title": "Postpartum follow-up record",
+     "kind": "Clinical record",
+     "docx": "Grace_Lin_UW-PP3M-2026-0842_Postpartum_Follow-up_Record.docx",
+     "pdf": "Grace_Lin_UW-PP3M-2026-0842_Postpartum_Follow-up_Record.pdf",
+     "pages": 4,
+     "description": "Full visit record for this patient, split out of the combined “Synthetic Postpartum Follow-up Records (Patients A–D)” document.",
+     "contents": []
+    },
+    {
+     "title": "Source reports",
+     "kind": "Source reports",
+     "docx": "Grace_Lin_UW-PP3M-2026-0842_Source_Reports.docx",
+     "pdf": "Grace_Lin_UW-PP3M-2026-0842_Source_Reports.pdf",
+     "pages": 1,
+     "description": "1 individual report used as source documents for the merged record.",
+     "contents": [
+      "Glucose tolerance test, 75 g, 2-hour (pregnancy) — UW Medicine, UW Medical Center Montlake (synthetic record)"
+     ]
+    }
+   ]
+  },
+  "UW-PP1Y-2026-0319": {
+   "name": "Olivia Patel",
+   "summary": "1 year postpartum, uncomplicated pregnancy",
+   "documents": [
+    {
+     "title": "Postpartum follow-up record",
+     "kind": "Clinical record",
+     "docx": "Olivia_Patel_UW-PP1Y-2026-0319_Postpartum_Follow-up_Record.docx",
+     "pdf": "Olivia_Patel_UW-PP1Y-2026-0319_Postpartum_Follow-up_Record.pdf",
+     "pages": 4,
+     "description": "Full visit record for this patient, split out of the combined “Synthetic Postpartum Follow-up Records (Patients A–D)” document.",
+     "contents": []
+    },
+    {
+     "title": "Source reports",
+     "kind": "Source reports",
+     "docx": "Olivia_Patel_UW-PP1Y-2026-0319_Source_Reports.docx",
+     "pdf": "Olivia_Patel_UW-PP1Y-2026-0319_Source_Reports.pdf",
+     "pages": 1,
+     "description": "1 individual report used as source documents for the merged record.",
+     "contents": [
+      "Vital signs history: weight — UW Medicine, Roosevelt (synthetic record)"
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,6 +1,8 @@
 """Shapes pipeline output into the exact objects the frontend widget reads
 (window.Herbeat: patient, sources, raw, flags, report, derivedPct)."""
-from . import patient_stories
+from pathlib import Path
+
+from . import patient_stories, report_overrides
 from .catalog import DISPLAY_ORDER, MEASURES
 from .facts import num
 
@@ -62,20 +64,36 @@ def raw_groups(f) -> dict:
     return groups
 
 
+INDICATORS_DIR = Path(__file__).parent / "static" / "indicators"
+
+
+def indicators_html(mrn: str):
+    """Hand-designed Indicators panel for this patient (static/indicators/<MRN>.html), if one exists."""
+    if not mrn or any(c in mrn for c in "/\\."):
+        return None
+    f = INDICATORS_DIR / f"{mrn}.html"
+    return f.read_text(encoding="utf-8") if f.is_file() else None
+
+
 def boot(out: dict) -> dict:
     f, rep = out["facts"], out["report"]
     sbp = f.latest("SBP")
     story = patient_stories.get(f.patient["mrn"])
     followups = [q for q, _ in story["followups"]] if story else []
+    ov = report_overrides.get(f.patient["mrn"])
+    if ov:
+        followups = [x[0] for x in ov["followups"]]
     return {
         "patient": {"name": f.patient["name"], "sex": f.patient["sex"], "age": f.patient["age"], "mrn": f.patient["mrn"]},
         "sources": [{"n": s["display_name"], "k": s["feed_type"], "c": SOURCE_COLORS.get(s["code"], "#888"), "r": s["records"]}
                     for s in out["source_counts"]],
         "raw": raw_groups(f),
+        "indicatorsHtml": indicators_html(f.patient["mrn"]),
         "flags": rep["findings"],
         "report": {"lead": rep["lead"], "conditions": rep["conditions"], "steps": rep["steps"],
-                   "risk_label": rep.get("risk_label"), "red_flags": rep.get("red_flags"),
-                   "what_to_tell": rep.get("what_to_tell")},
+                   "risk_label": (ov["report"]["risk_label"] if ov else None) or rep.get("risk_label"),
+                   "red_flags": rep.get("red_flags"), "what_to_tell": rep.get("what_to_tell"),
+                   "designed": ov["report"] if ov else None},
         "followups": followups,
         "chief_complaint": story["chief_complaint"] if story else None,
         "derivedPct": {"bmi": f.derived.get("bmi_pct"), "nonhdl": f.derived.get("nonhdl_pct"),

@@ -1,6 +1,6 @@
 """Answers and reports driven by per-patient narrative stories (keyed by MRN)
 plus numbers pulled from the real SQL query results."""
-from . import patient_stories
+from . import patient_stories, report_overrides
 from .catalog import MEASURES
 
 
@@ -84,6 +84,17 @@ def answer(question: str, intent: str, f) -> dict:
                 for code in ("A1C", "HGB", "SBP", "LDL", "FPG"):
                     c.add(code)
                 return {"reply": qa[1], "citations": list(c)[:4]}
+
+    # No story answer for this chip: fall back to the matching passage of the clinician-written report.
+    ov = report_overrides.get(p["mrn"])
+    if ov:
+        q = question.strip().rstrip("?").lower()
+        for fq_raw, ans, codes in ov["followups"]:
+            fq = fq_raw.strip().rstrip("?").lower()
+            if q == fq or (len(q) > 12 and q in fq) or (len(fq) > 12 and fq in q):
+                for code in codes:
+                    c.add(code)
+                return {"reply": ans, "citations": list(c)[:4]}
 
     if intent == "plan":
         r = report(f)
