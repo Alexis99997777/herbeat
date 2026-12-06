@@ -1,5 +1,6 @@
 """Shapes pipeline output into the exact objects the frontend widget reads
 (window.Herbeat: patient, sources, raw, flags, report, derivedPct)."""
+from . import patient_stories
 from .catalog import DISPLAY_ORDER, MEASURES
 from .facts import num
 
@@ -64,17 +65,23 @@ def raw_groups(f) -> dict:
 def boot(out: dict) -> dict:
     f, rep = out["facts"], out["report"]
     sbp = f.latest("SBP")
+    story = patient_stories.get(f.patient["mrn"])
+    followups = [q for q, _ in story["followups"]] if story else []
     return {
         "patient": {"name": f.patient["name"], "sex": f.patient["sex"], "age": f.patient["age"], "mrn": f.patient["mrn"]},
         "sources": [{"n": s["display_name"], "k": s["feed_type"], "c": SOURCE_COLORS.get(s["code"], "#888"), "r": s["records"]}
                     for s in out["source_counts"]],
         "raw": raw_groups(f),
         "flags": rep["findings"],
-        "report": {"lead": rep["lead"], "conditions": rep["conditions"], "steps": rep["steps"]},
+        "report": {"lead": rep["lead"], "conditions": rep["conditions"], "steps": rep["steps"],
+                   "risk_label": rep.get("risk_label"), "red_flags": rep.get("red_flags"),
+                   "what_to_tell": rep.get("what_to_tell")},
+        "followups": followups,
+        "chief_complaint": story["chief_complaint"] if story else None,
         "derivedPct": {"bmi": f.derived.get("bmi_pct"), "nonhdl": f.derived.get("nonhdl_pct"),
                        "bp": int(sbp["pct"]) if sbp and sbp["pct"] is not None else None},
         "derived": {k: v for k, v in f.derived.items() if k != "metabolic_syndrome"},
-        "config": {"endpoint": "/api/agent/chat", "botName": "Nora (Clinical Assistant)"},
+        "config": {"endpoint": "/api/agent/chat", "botName": "Herbeat Agent"},
     }
 
 

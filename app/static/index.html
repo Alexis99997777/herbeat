@@ -27,8 +27,12 @@ a{color:var(--link);text-decoration:none}
 .top .brand{font-weight:700;font-style:italic;background:#fff;color:#2a649f;padding:1px 8px;border-radius:3px}
 .top .sp{flex:1}
 .top .pill{background:rgba(255,255,255,.18);padding:2px 9px;border-radius:10px}
-.tabs0{background:#cfe0ef;display:flex;align-items:center;gap:6px;padding:3px 10px;border-bottom:1px solid var(--line)}
-.ptab{background:#fff;border:1px solid var(--line);border-bottom:0;padding:4px 12px;border-radius:4px 4px 0 0;font-weight:600}
+.tabs0{background:#cfe0ef;display:flex;align-items:center;gap:4px;padding:3px 10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ptab{background:#e4eef7;border:1px solid var(--line);border-bottom:0;padding:5px 12px 6px;border-radius:5px 5px 0 0;font-weight:500;color:#2a4a6a;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;gap:8px;position:relative;top:1px}
+.ptab:hover{background:#eef5fb}
+.ptab.active{background:#fff;font-weight:700;color:#1f3f60;top:1px;box-shadow:0 -1px 0 #fff}
+.ptab .x{color:var(--mut);font-size:11px}
+.ptab small{color:var(--mut);font-weight:400;font-size:11px}
 .main{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;min-height:0}
 </style>
 <div class="app">
@@ -36,7 +40,9 @@ a{color:var(--link);text-decoration:none}
   <span class="brand">MedChart</span><span>Patient Lookup</span><span>My Tools ▾</span><span>Remind Me</span><span>Reporting</span>
   <span class="sp"></span><span class="pill">Chart Completion 2</span><span class="pill">In Basket 24</span><span>Secure</span><span>Log Out</span>
 </div>
-<div class="tabs0"><span class="ptab">Carter, Emily ✕</span><span style="color:var(--mut);font-size:11px">Demo workstation — fictional brand and patient data</span></div>
+<div class="tabs0" id="pt-tabs">
+  <span style="color:var(--mut);font-size:11px;margin-left:auto;padding:6px 4px 0">Demo workstation — fictional brand and patient data</span>
+</div>
 
 <div class="main">
 <style>
@@ -53,17 +59,14 @@ a{color:var(--link);text-decoration:none}
 </style>
 <aside class="side">
   <svg class="av" viewBox="0 0 84 84" aria-hidden="true"><rect width="84" height="84" fill="#c9dbea"/><path d="M20 52c0-26 44-26 44 0v14H20z" fill="#4a2f24"/><ellipse cx="42" cy="88" rx="30" ry="22" fill="#8a5a8c"/><circle cx="42" cy="40" r="15" fill="#e3b394"/><path d="M27 38c2-14 28-16 30 0-8-6-20-6-30 0z" fill="#4a2f24"/></svg>
-  <p class="pname">Emily Carter</p>
-  <div class="pmeta">Female, 30 y.o., 04/22/1996<br>MRN: 004417285<br>Cur Location: Main Clinic Check-In</div>
+  <p class="pname" id="side-name">—</p>
+  <div class="pmeta" id="side-meta">—</div>
   <input placeholder="Search (Ctrl+Space)" aria-label="Search chart">
   <div>COVID-19 Vaccine: Vaccinated<br>Isolation: None</div>
-  <div class="alert">⚠ Consider Screening for Iron Deficiency</div>
-  <div class="sec">Dr. Priya Natarajan, MD<br><span style="color:var(--mut)">PCP – General</span></div>
-  <div class="sec">Allergies: Penicillins</div>
-  <div class="sec"><h4>9:00 AM OFFICE VISIT</h4>Annual Exam: Fatigue<br>Wt: 76.2 kg<br>BMI: 27.9 kg/m²<br>BP: 132/84</div>
-  <div class="sec"><h4>SINCE YOUR LAST VISIT</h4>3 outside encounters<br>3 new results</div>
-  <div class="sec cg"><h4>CARE GAPS</h4><span class="dot"></span>Cervical Cancer Screening</div>
-  <div class="sec pl"><h4>PROBLEM LIST (3)</h4></div>
+  <div class="alert" id="side-alert">⚠</div>
+  <div class="sec" id="side-pcp">—</div>
+  <div class="sec" id="side-today"><h4>TODAY'S VISIT</h4><span id="side-cc">—</span></div>
+  <div class="sec pl"><h4>PROBLEM LIST</h4><div id="side-problems" style="font-size:12px;color:var(--mut)">—</div></div>
 </aside>
 
 <style>
@@ -332,19 +335,18 @@ tr.enc{cursor:pointer}tr.enc:hover{background:#f2f7fc}tr.enc.sel{background:#cfe
 <!-- AGENT_BOOT -->
 <script>
 {
-/* ---------- EHR demo data (fictional) ---------- */
-const encs=[
+/* ---------- EHR encounters + problem list: built from the active patient ---------- */
+const AGENT=(window.__AGENT_BOOT__&&window.__AGENT_BOOT__.agent)||null;
+const vitalsLine=()=>{const row=(AGENT&&AGENT.raw&&AGENT.raw.Vitals)||[];const g=k=>{const x=row.find(r=>r.k===k);return x?`${x.v} ${x.u||''}`.trim():null};
+ return [g('sbp')&&g('dbp')?`BP ${(row.find(r=>r.k==='sbp')||{}).v}/${(row.find(r=>r.k==='dbp')||{}).v}`:null, g('hr')&&`Pulse ${(row.find(r=>r.k==='hr')||{}).v}`, g('wt')&&`Wt ${(row.find(r=>r.k==='wt')||{}).v} kg`].filter(Boolean).join(' · ')};
+const labsLine=()=>{const row=(AGENT&&AGENT.raw&&AGENT.raw.Labs)||[];return row.slice(0,4).map(r=>`${r.n} ${r.v} ${r.u||''}`.trim()).join(' · ')};
+const encs=AGENT?[
  {g:'Today'},
- {w:'Today',t:'Office Visit',by:'Me',d:'Fatigue; Annual exam',dx:['Annual physical exam','Fatigue','Prediabetes','Elevated blood pressure'],v:'BP 132/84 Pulse 92 Temp 36.7 °C Wt 76.2 kg BMI 27.9'},
- {g:'Recent Visits'},
- {w:'10/03/2026',t:'ED',by:'Swedish ED – Chen, L',ext:1,d:'Palpitations, dizziness',dx:['Palpitations','Anemia, unspecified'],v:'BP 128/80 Pulse 112 Hgb 10.4 g/dL'},
- {w:'08/14/2026',t:'Office Visit',by:'EvergreenHealth Women\'s Care – Ortiz, M',ext:1,d:'PCOS follow-up',dx:['Polycystic ovary syndrome'],v:'HbA1c 6.1 % Ferritin 9 ng/mL'},
- {w:'06/18/2026',t:'Lab Visit',by:'Virginia Mason – Lab',ext:1,d:'Lipid panel',dx:['Screening for lipid disorders'],v:'LDL 138 mg/dL HDL 46 mg/dL'},
- {g:'6 Months Ago'},
- {w:'05/02/2026',t:'Office Visit',by:'Me',d:'Elevated blood pressure',dx:['Elevated blood pressure'],v:'BP 130/82'},
- {g:'1 Year Ago'},
- {w:'11/20/2025',t:'Office Visit',by:'Me',d:'Annual exam',dx:['Annual physical exam','Overweight'],v:'HbA1c 5.7 % BMI 26.9'}];
-const probs=[['Iron deficiency anemia','New','Swedish','10/03/2026','10/03/2026',1],['Polycystic ovary syndrome','New','EvergreenHealth','08/14/2026','08/14/2026',1],['Prediabetes','On Chart','Local Medical Record','11/20/2025','08/14/2026'],['Elevated blood pressure','On Chart','Local Medical Record','05/02/2026','05/02/2026']];
+ {w:'Today',t:'Office Visit',by:'UW Medicine',d:AGENT.chief_complaint||'Postpartum follow-up',dx:(AGENT.report&&AGENT.report.conditions||[]).map(c=>c[1]),v:vitalsLine()+(labsLine()?' · '+labsLine():'')},
+ {g:'Agent'},
+ {w:'Today',t:'Herbeat',by:'Herbeat Agent',d:'Merged data summary',dx:(AGENT.flags||[]).slice(0,3),v:AGENT.report?AGENT.report.lead.slice(0,160)+'…':''}
+]:[{g:'Today'},{w:'Today',t:'Office Visit',by:'UW Medicine',d:'Postpartum follow-up',dx:[],v:''}];
+const probs=AGENT&&AGENT.report?AGENT.report.conditions.map(c=>[c[1],c[0]==='high'?'New':'On Chart','UW Medicine','Today','Today',c[0]==='high'?1:0]):[];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 $('encs').innerHTML=encs.map((e,i)=>e.g?`<tr class="grp"><td colspan="4">${e.g}</td></tr>`:`<tr class="enc" data-i="${i}"><td>${e.w}</td><td>${e.t}</td><td>${esc(e.by)} ${e.ext?'<span class="ext" title="Outside record">ℯ</span>':''}</td><td>${esc(e.d)}</td></tr>`).join('');
@@ -400,6 +402,27 @@ const A=window.Herbeat;
 // When served by the backend, live data replaces the sample data above.
 const BOOT=window.__AGENT_BOOT__;
 if(BOOT&&BOOT.agent){Object.assign(A,BOOT.agent);A.trace=BOOT.pipeline}
+// Platform-level patient tabs: click a tab to open that chart (?mrn=…)
+(function(){const bar=document.getElementById('pt-tabs');if(!bar)return;
+ const list=(BOOT&&BOOT.patients)||[];
+ const sanitize=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const go=mrn=>{const u=new URL(location.href);u.searchParams.set('mrn',mrn);location.href=u.toString()};
+ const caption=bar.firstElementChild;
+ list.forEach(p=>{const t=document.createElement('span');t.className='ptab'+(p.mrn===A.patient.mrn?' active':'');
+   const nm=p.name.split(' ');const label=nm.length>1?`${nm.slice(-1)[0]}, ${nm[0]}`:p.name;
+   t.innerHTML=`${sanitize(label)} <span class="x">✕</span>`;
+   t.title=p.chief_complaint||'';
+   t.addEventListener('click',()=>go(p.mrn));
+   bar.insertBefore(t,caption)});
+ /* Fill side panel from the active patient */
+ const nm=document.getElementById('side-name');if(nm)nm.textContent=A.patient.name;
+ const meta=document.getElementById('side-meta');if(meta){const sex=A.patient.sex==='F'?'Female':'Male';meta.innerHTML=`${sex}, ${A.patient.age} y.o.<br>MRN: ${A.patient.mrn}<br>UW Medicine · Postpartum Follow-up`}
+ const cc=document.getElementById('side-cc');if(cc&&A.chief_complaint)cc.textContent=A.chief_complaint;
+ const pcp=document.getElementById('side-pcp');if(pcp)pcp.innerHTML=`UW Medicine — Postpartum Cardiovascular Follow-up<br><span style="color:var(--mut)">Covered by Herbeat Agent</span>`;
+ const al=document.getElementById('side-alert');if(al&&A.report&&A.report.risk_label)al.textContent='⚠ Risk: '+A.report.risk_label;
+ const pl=document.getElementById('side-problems');
+ if(pl&&A.report&&A.report.conditions){pl.innerHTML=A.report.conditions.slice(0,5).map(c=>`<div>• ${c[1]}</div>`).join('')}
+})();
 const ord=n=>{n=Math.round(n);const v=n%100;return n+(v>=11&&v<=13?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'))};
 $('ca-pt').textContent=`${A.patient.name} · ${A.patient.sex}, ${A.patient.age} y · MRN ${A.patient.mrn}`;
 $('ca-flags').innerHTML=A.flags.map(f=>`<div>• ${esc(f)}</div>`).join('');
@@ -455,7 +478,7 @@ const tab=v=>{const b=$('ca-b');requestAnimationFrame(()=>b.scrollTop=v==='chat'
 document.querySelectorAll('.ca-tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.v)));
 
 /* ---------- AGENT: chat ---------- */
-const sugg=['Why iron deficiency first?','What changed at outside hospitals?','Draft an assessment & plan','Explain metabolic syndrome criteria'];
+const sugg=(A.followups&&A.followups.length)?A.followups:['Draft an assessment & plan','Summarize her risks','Explain the biggest action item'];
 $('ca-chips').innerHTML=sugg.map(s=>`<button class="chip">${esc(s)}</button>`).join('');
 $('ca-chips').addEventListener('click',e=>{if(e.target.classList.contains('chip'))ask(e.target.textContent)});
 const history=[];
@@ -466,9 +489,18 @@ const add=(who,html)=>{const box=$('ca-msgs');
   const row=document.createElement('div');row.className='mrow '+who;row.innerHTML=(who==='a'?botAva:'')+`<div class="m">${html}</div>`;box.appendChild(row);
   const t=document.createElement('div');t.className='mt';t.textContent=now();box.appendChild(t);
   if($('ca-chat').classList.contains('on'))$('ca-b').scrollTop=$('ca-b').scrollHeight;return row.querySelector('.m')};
-// "How I got this": the six pipeline stages returned by the backend.
+// "How I got this": the pipeline stages returned by the backend.
+function verifHTML(v){if(!v)return '';
+  const badge=v.ok?`<span style="color:var(--good);font-weight:700">✓ all green</span>`
+                 :`<span style="color:var(--bad);font-weight:700">⚠ ${(v.unverified_claims||[]).length+(v.uncovered_flags||[]).length+(v.safety_warnings||[]).length} issue(s)</span>`;
+  const bits=[];
+  if((v.unverified_claims||[]).length){bits.push(`<b>Unverified numeric claims</b><ul style="margin:3px 0 6px 18px">${v.unverified_claims.map(c=>`<li>${esc(c.span)} — not found in Facts within tolerance</li>`).join('')}</ul>`)}
+  if((v.uncovered_flags||[]).length){bits.push(`<b>Abnormal values not mentioned in summary</b><ul style="margin:3px 0 6px 18px">${v.uncovered_flags.map(c=>`<li>${esc(c.code)} ${esc(String(c.value))} ${esc(c.unit||'')} (${esc(c.flag)}; ref ${c.ref_low??'—'}–${c.ref_high??'—'})</li>`).join('')}</ul>`)}
+  if((v.safety_warnings||[]).length){bits.push(`<b>Safety rules</b><ul style="margin:3px 0 6px 18px">${v.safety_warnings.map(w=>`<li>${esc(w.message)}</li>`).join('')}</ul>`)}
+  return `<div class="chk">${badge} · ${esc(v.summary)}</div>`+(bits.length?`<div class="chk" style="margin-top:4px">${bits.join('')}</div>`:'');
+}
 function traceHTML(tr){const ms=tr.reduce((a,s)=>a+s.ms,0);
-  return `<details class="trace"><summary>How I got this · ${tr.length} steps · ${ms} ms</summary><ol>${tr.map(s=>`<li><b>${esc(s.title)}</b> <span class="tms">${s.ms} ms${s.llm?' · '+esc(s.llm.map(l=>l.model).join(', ')):''}</span><div>${esc(s.summary)}</div>${s.sql&&s.sql.length?`<details><summary>SQL (${s.sql.length})</summary>${s.sql.map(q=>`<pre>-- ${esc(q.name)}${q.purpose?': '+esc(q.purpose):''}\n${esc(q.sql)}</pre>`).join('')}</details>`:''}${s.checks?`<div class="chk">${Object.entries(s.checks).map(([n,cs])=>`${esc(n)}: ${cs.map(c=>(c.ok?'✓ ':'✗ ')+esc(c.check)).join(' · ')}`).join('<br>')}</div>`:''}${s.candidates?`<div class="chk">${s.candidates.map(c=>`${c.linked?'✓':'✗'} ${esc(c.hospital)} ${esc(c.patient_id)} — ${esc(c.name)}, ${esc(c.dob)} (${esc(c.reason)})`).join('<br>')}</div>`:''}</li>`).join('')}</ol></details>`}
+  return `<details class="trace"><summary>How I got this · ${tr.length} steps · ${ms} ms</summary><ol>${tr.map(s=>`<li><b>${esc(s.title)}</b> <span class="tms">${s.ms} ms${s.llm?' · '+esc(s.llm.map(l=>l.model).join(', ')):''}</span><div>${esc(s.summary)}</div>${s.sql&&s.sql.length?`<details><summary>SQL (${s.sql.length})</summary>${s.sql.map(q=>`<pre>-- ${esc(q.name)}${q.purpose?': '+esc(q.purpose):''}\n${esc(q.sql)}</pre>`).join('')}</details>`:''}${s.checks?`<div class="chk">${Object.entries(s.checks).map(([n,cs])=>`${esc(n)}: ${cs.map(c=>(c.ok?'✓ ':'✗ ')+esc(c.check)).join(' · ')}`).join('<br>')}</div>`:''}${s.candidates?`<div class="chk">${s.candidates.map(c=>`${c.linked?'✓':'✗'} ${esc(c.hospital)} ${esc(c.patient_id)} — ${esc(c.name)}, ${esc(c.dob)} (${esc(c.reason)})`).join('<br>')}</div>`:''}${s.verification?verifHTML(s.verification):''}</li>`).join('')}</ol></details>`}
 function buildReport(){
   const tsat=r1(V.fe/V.tibc*100),c=Object.fromEntries(A.computed.flatMap(g=>g[1]).map(x=>[x.n,x])),
    ms=[V.waist>88,V.tg>=150,V.hdl<50,V.sbp>=130||V.dbp>=85,V.fpg>=100].filter(Boolean).length;
@@ -500,7 +532,7 @@ $('ca-msgs').addEventListener('click',async e=>{const b=e.target.closest('[data-
   if(b.dataset.act==='note'){const n=$('note');n.value=(n.value?n.value+'\n\n':'')+REP.text;b.textContent='✓ Inserted'}
   else{try{await navigator.clipboard.writeText(REP.text);b.textContent='✓ Copied'}catch{b.textContent='Copy blocked'}}
   setTimeout(()=>b.textContent=b.dataset.act==='note'?'Insert into note':'Copy',1600)});
-// Replace the mock with your backend: POST {messages, context} -> {reply, citations[]}
+// Backend: POST {messages, context} -> {reply, citations[]}
 async function callAgent(messages){
   if(A.config.endpoint){const r=await fetch(A.config.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,context:{patient:A.patient,raw:A.raw,computed:A.computed,flags:A.flags}})});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
   await new Promise(r=>setTimeout(r,900));const q=messages.at(-1).content.toLowerCase();

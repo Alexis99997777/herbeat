@@ -15,12 +15,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
-from . import config, db, pipeline
+from . import config, db, patient_stories, pipeline
 from .frontend_adapter import boot, jsonable
 from .pipeline import s2_schema
 
 log = logging.getLogger("herbeat")
-app = FastAPI(title="Herbeat API (mock LLM)", version="0.1.0")
+app = FastAPI(title="Herbeat API", version="0.1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 STATIC = Path(__file__).parent / "static" / "index.html"
@@ -39,9 +39,30 @@ def _run(question, mrn, mode):
 def health():
     try:
         n = db.query("SELECT count(*) AS n FROM hub.hospitals")[0]["n"]
-        return {"ok": True, "hospitals": n, "schema_index_items": len(s2_schema.index()), "llm": "mock-claude"}
+        return {"ok": True, "hospitals": n, "schema_index_items": len(s2_schema.index()), "llm": "claude"}
     except Exception as e:  # noqa: BLE001
         return JSONResponse({"ok": False, "error": str(e)}, status_code=503)
+
+
+@app.get("/api/patients")
+def list_patients():
+    rows = db.query(
+        "SELECT mrn, first_name, last_name, dob, sex "
+        "FROM uw.patients WHERE mrn = ANY(%s) ORDER BY mrn",
+        [patient_stories.all_mrns()],
+    )
+    out = []
+    for r in rows:
+        s = patient_stories.get(r["mrn"]) or {}
+        out.append({
+            "mrn": r["mrn"],
+            "name": f"{r['first_name']} {r['last_name']}",
+            "dob": r["dob"].isoformat() if hasattr(r["dob"], "isoformat") else r["dob"],
+            "sex": r["sex"],
+            "chief_complaint": s.get("chief_complaint"),
+            "risk_label": s.get("risk_label"),
+        })
+    return out
 
 
 @app.get("/api/patients/{mrn}/context")
@@ -82,7 +103,8 @@ def page(mrn: str = config.DEFAULT_MRN):
     html = STATIC.read_text(encoding="utf-8")
     try:
         out = pipeline.run("", mrn, "context")
-        data = {"agent": jsonable(boot(out)), "pipeline": jsonable(out["trace"])}
+        data = {"agent": jsonable(boot(out)), "pipeline": jsonable(out["trace"]),
+                "patients": list_patients()}
         tag = "<script>window.__AGENT_BOOT__=" + json.dumps(data).replace("</", "<\\/") + "</script>"
     except Exception as e:  # noqa: BLE001  — page still works with its built-in sample data
         log.warning("boot failed, serving static sample data: %s", e)

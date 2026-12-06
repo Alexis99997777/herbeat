@@ -24,8 +24,10 @@ MEASURES = {
     "FERRITIN": ("fer",   "Ferritin",               "Labs",   "ferritin iron stores iron deficiency anemia"),
     "IRON":     ("fe",    "Serum iron",             "Labs",   "serum iron iron deficiency"),
     "TIBC":     ("tibc",  "TIBC",                   "Labs",   "tibc total iron binding capacity transferrin iron deficiency"),
+    "UACR":     ("uacr",  "Urine albumin/creatinine", "Labs", "uacr urine albumin creatinine ratio albuminuria kidney"),
+    "VITD":     ("vitd",  "25-OH vitamin D",        "Labs",   "vitamin d 25 hydroxyvitamin d insufficiency deficiency"),
+    "TSH":      ("tsh",   "TSH",                    "Labs",   "tsh thyroid stimulating hormone hypothyroidism fatigue"),
     # requested by some intents but not shown as a tile; may be absent everywhere
-    "TSH":      (None,    "TSH",                    None,     "tsh thyroid stimulating hormone hypothyroidism fatigue"),
     "TROP":     (None,    "Troponin",               None,     "troponin chest pain myocardial injury"),
 }
 

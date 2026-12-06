@@ -8,7 +8,7 @@
 import time
 
 from .. import facts as facts_mod
-from . import s1_patient, s2_schema, s3_sqlgen, s4_validate, s5_execute, s6_summary
+from . import s1_patient, s2_schema, s3_sqlgen, s4_validate, s5_execute, s6_summary, s7_verify
 
 
 class PipelineError(Exception):
@@ -114,4 +114,11 @@ def run(question: str, mrn: str, mode: str = "answer") -> dict:
         step(6, "summary", "Generate answer summary", t,
              f"Diagnostic report: {len(res.output['conditions'])} possible conditions, "
              f"{sum(len(x[1]) for x in res.output['steps'])} next steps", llm=[_llm(res)])
+
+    # ⑦ verification (checks the generated summary against the Facts)
+    t = time.perf_counter()
+    generated = out.get("answer") or out.get("report") or {}
+    v = s7_verify.verify(f, generated)
+    out["verification"] = v
+    step(7, "verify", "Verification · facts + coverage + safety", t, v["summary"], verification=v)
     return out

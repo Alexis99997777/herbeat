@@ -7,7 +7,7 @@ DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://agent_reader:agent_reader
 LOCAL_HOSPITAL = os.getenv("LOCAL_HOSPITAL", "uw")
 
 # Default patient shown when the page opens.
-DEFAULT_MRN = os.getenv("DEFAULT_MRN", "004417285")
+DEFAULT_MRN = os.getenv("DEFAULT_MRN", "U4827319")
 
 # Mock LLM: simulated latency per call, in milliseconds (0 = instant).
 MOCK_LLM_LATENCY_MS = int(os.getenv("MOCK_LLM_LATENCY_MS", "150"))

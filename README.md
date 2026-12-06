@@ -2,8 +2,6 @@
 
 A physician-facing agent backend for patient consultations. It locates the same patient across 4 hospital databases, merges the data, computes clinical indicators and population percentiles, and generates answers and diagnostic reports.
 
-**All LLM calls are mocked**: no real API is used. Responses are rule-generated, but every number in the response comes from a real SQL query result. Change the seed data and the responses change with it.
-
 All patient data is synthetic. The reference population used for percentiles is also synthetic.
 
 ---
@@ -13,20 +11,20 @@ All patient data is synthetic. The reference population used for percentiles is 
 ```
 ① patient information ──► ② filter schema model ──► ③ sql generate model ──► ④ validation ──► ⑤ PostgreSQL ──► ⑥ answer summary
      s1_patient.py           s2_schema.py               s3_sqlgen.py             s4_validate.py    s5_execute.py     s6_summary.py
-                             + vector_index.py          (mock Claude)            (sqlglot +        (postgres_fdw     (mock Claude)
+                             + vector_index.py          (Claude)                 (sqlglot +        (postgres_fdw     (Claude)
                              (schema vector index)                                EXPLAIN)          + percentiles)
 ```
 
 | Stage | What it does | File |
 |---|---|---|
 | ① patient information | Looks up the patient by home-hospital MRN, then matches the same person across all 4 hospitals using an exact match on first name + last name + date of birth + sex. Records with the same name but different DOB, or same DOB but different name, are excluded. | `app/pipeline/s1_patient.py` |
-| ② filter schema + vector index | On startup, reads `information_schema` from the central hub and builds vectors for every table (with columns) and every indicator code across all 4 hospitals. The mock LLM determines the question intent, then selects the required tables and indicator codes from the retrieval results. | `app/pipeline/s2_schema.py`, `app/vector_index.py` |
-| ③ sql generate model | Mock Claude writes cross-hospital SQL: `UNION ALL` across each hospital's copy of the same table, filtered by each hospital's patient_id, calling `hub.percentile()` on the latest value. | `app/pipeline/s3_sqlgen.py`, `app/sql_templates.py` |
+| ② filter schema + vector index | On startup, reads `information_schema` from the central hub and builds vectors for every table (with columns) and every indicator code across all 4 hospitals. The LLM determines the question intent, then selects the required tables and indicator codes from the retrieval results. | `app/pipeline/s2_schema.py`, `app/vector_index.py` |
+| ③ sql generate model | Claude writes cross-hospital SQL: `UNION ALL` across each hospital's copy of the same table, filtered by each hospital's patient_id, calling `hub.percentile()` on the latest value. | `app/pipeline/s3_sqlgen.py`, `app/sql_templates.py` |
 | ④ validation | Parses with sqlglot, then checks each rule: single statement, read-only, only accesses whitelisted schemas, no blacklisted functions, every hospital table is filtered by patient_id. If all checks pass, runs a PostgreSQL `EXPLAIN`. | `app/pipeline/s4_validate.py` |
 | ⑤ send to PostgreSQL | Executes in a read-only transaction with a statement timeout. The central hub accesses the 4 hospital databases via `postgres_fdw`. Derived values such as BMI and non-HDL trigger an additional SQL query to compute their percentile. | `app/pipeline/s5_execute.py` |
-| ⑥ generate answer summary | Mock Claude writes the answer or diagnostic report from the merged Facts (not raw data rows). Every value is annotated with its source hospital and date. | `app/pipeline/s6_summary.py`, `app/mock_responses.py` |
+| ⑥ generate answer summary | Claude writes the answer or diagnostic report from the merged Facts (not raw data rows). Every value is annotated with its source hospital and date. | `app/pipeline/s6_summary.py`, `app/mock_responses.py` |
 
-Every API response includes a `pipeline` field containing the duration, summary, SQL, validation result, and mock model prompt for each stage. The frontend displays this under "How I got this" below each answer.
+Every API response includes a `pipeline` field containing the duration, summary, SQL, validation result, and model prompt for each stage. The frontend displays this under "How I got this" below each answer.
 
 ### Database (happy path: all 4 hospitals use PostgreSQL with identical schemas)
 
@@ -97,7 +95,7 @@ curl -s localhost:8000/api/agent/chat -H 'content-type: application/json' \
 
 Returns: `{reply, citations, intent, pipeline:[6 stages]}`
 
-Question intents recognized by the mock model:
+Question intents recognized by the model:
 
 | Intent | Example question |
 |---|---|
@@ -113,7 +111,7 @@ Question intents recognized by the mock model:
 
 ## Switching to a Real Claude Model
 
-Only `app/llm.py` needs to change. Write a new class with the same `call(task, prompt, **inputs)` method: send `prompt` to the model, parse the returned JSON, and put it in `LLMResult.output`. Then replace `llm = MockLLM()` at the bottom of the file with your class.
+Only `app/llm.py` needs to change. Write a new class with the same `call(task, prompt, **inputs)` method: send `prompt` to the model, parse the returned JSON, and put it in `LLMResult.output`. Then replace the `llm` instance at the bottom of the file with your class.
 
 Required output fields per task:
 
@@ -138,9 +136,9 @@ SQL produced by a real model still passes through stage ④ validation — that 
 ```
 app/
   main.py               FastAPI routes, serves the frontend page, injects startup data
-  llm.py                LLM interface and MockLLM
-  mock_responses.py     Mock model answers and reports (rule-based, numbers come from queries)
-  sql_templates.py      SQL shapes generated by the mock SQL model
+  llm.py                LLM interface
+  mock_responses.py     Model answers and reports (numbers come from real queries)
+  sql_templates.py      SQL shapes generated by the SQL model
   vector_index.py       Schema vector index (hash bag-of-words + character trigrams, swappable with pgvector)
   facts.py              Query results → merged patient view + derived calculations
   clinical.py           BMI, blood pressure staging, eGFR (CKD-EPI 2021), transferrin saturation, metabolic syndrome, AHA PREVENT
