@@ -604,16 +604,23 @@ function buildReport(){
   if(D){ // clinician-written report for this patient (app/report_overrides.py)
     const isP=x=>Array.isArray(x),cap=t=>t[0].toUpperCase()+t.slice(1),line=x=>isP(x)?`${x[0]}: ${x[1]}`:x;
     const aT=D.actions_title||'Actions (by priority)',rT=D.red_flags_title||'Red flags (go to the ER)';
+    const lkName={high:'High',mod:'Moderate',low:'Low'};
+    const dxHtml=(D.differentials&&D.differentials.length)?`<h6>Possible conditions</h6><ol>${D.differentials.map(d=>{
+      const [nm,kd,pct,lv,nt]=d;
+      return `<li><b>${esc(nm)}</b><span class="lk ${esc(lv)}">${esc(lkName[lv]||lv)} · ${pct}%</span><small>${kd==='future'?'<i>Future risk — </i>':''}${esc(nt)}</small></li>`;
+    }).join('')}</ol>`:'';
     const html=`<div class="bl"><b>Bottom line</b>${esc(D.bottom_line)}</div>
    <div class="rk"><h6>Risk</h6><span class="lk ${esc(D.risk_level||'high')}">${esc(D.risk_label)}</span></div>
    ${D.risk_points.length?`<ul class="pts">${D.risk_points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+   ${dxHtml}
    <h6>What could be missed</h6><div class="acts2">${D.missed.map(x=>isP(x)?`<div><b>${esc(x[0])}</b><span style="font-size:13px;line-height:1.45">${esc(cap(x[1]))}</span></div>`:`<div class="pl">${esc(x)}</div>`).join('')}</div>
    <h6>${esc(aT)}</h6><ol class="acts3">${D.actions.map(x=>`<li><div>${isP(x)?`<b>${esc(x[0])}:</b> ${esc(x[1])}`:esc(x)}</div></li>`).join('')}</ol>
    <h6>What to tell her</h6><p class="tell">“${esc(D.what_to_tell)}”</p>
    <div class="rf" style="margin-top:12px"><b>${esc(rT)}</b>${esc(D.red_flags)}</div>
    <p class="cav">Decision support for clinician review — not a diagnosis.</p>${A.trace?traceHTML(A.trace):''}
    <div class="ra"><button data-act="note">Insert into note</button><button data-act="copy">Copy</button></div>`;
-    const text=`Diagnostic report — ${A.patient.name}\n\nBottom line\n${D.bottom_line}\n\nRisk: ${D.risk_label}\n${D.risk_points.map(x=>'- '+x).join('\n')}${D.risk_points.length?'\n\n':'\n'}What could be missed\n${D.missed.map(x=>'- '+line(x)).join('\n')}\n\n${aT}\n${D.actions.map((x,i)=>`${i+1}. ${line(x)}`).join('\n')}\n\nWhat to tell her\n"${D.what_to_tell}"\n\n${rT}\n${D.red_flags}`;
+    const dxText=(D.differentials&&D.differentials.length)?`Possible conditions\n${D.differentials.map((d,i)=>`${i+1}. ${d[0]} (${lkName[d[3]]||d[3]} · ${d[2]}%)${d[1]==='future'?' — Future risk':''} — ${d[4]}`).join('\n')}\n\n`:'';
+    const text=`Diagnostic report — ${A.patient.name}\n\nBottom line\n${D.bottom_line}\n\nRisk: ${D.risk_label}\n${D.risk_points.map(x=>'- '+x).join('\n')}${D.risk_points.length?'\n\n':'\n'}${dxText}What could be missed\n${D.missed.map(x=>'- '+line(x)).join('\n')}\n\n${aT}\n${D.actions.map((x,i)=>`${i+1}. ${line(x)}`).join('\n')}\n\nWhat to tell her\n"${D.what_to_tell}"\n\n${rT}\n${D.red_flags}`;
     return {html,text};
   }
   const html=`<p class="lead">${esc(lead)}</p><h6>Possible conditions</h6><ol>${dx.map(d=>`<li><b>${esc(d[1])}</b><span class="lk ${d[0]}">${lk[d[0]]}</span><small>${esc(d[2])}</small></li>`).join('')}</ol>
