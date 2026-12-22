@@ -20,20 +20,52 @@ WRITE_NODES = (exp.Insert, exp.Update, exp.Delete, exp.Merge, exp.Create, exp.Dr
                exp.Command, exp.TruncateTable, exp.Grant)
 
 
+def _and_terms(node):
+    """The predicates joined by top-level AND. Anything under OR / NOT is not a guarantee."""
+    if node is None:
+        return []
+    if isinstance(node, exp.Paren):
+        return _and_terms(node.this)
+    if isinstance(node, exp.And):
+        return _and_terms(node.left) + _and_terms(node.right)
+    return [node]
+
+
+def _pins_patient(term, names) -> bool:
+    """patient_id = 'literal' or patient_id IN ('a', 'b'): pinned to known patients, not a pattern,
+    a column, or a subquery."""
+    def is_pid(c):
+        return isinstance(c, exp.Column) and c.name == "patient_id" and c.table in names
+    if isinstance(term, exp.EQ):
+        l, r = term.left, term.right
+        return (is_pid(l) and isinstance(r, exp.Literal)) or (is_pid(r) and isinstance(l, exp.Literal))
+    if isinstance(term, exp.In) and is_pid(term.this) and not term.args.get("query"):
+        vals = term.expressions
+        return bool(vals) and all(isinstance(v, exp.Literal) for v in vals)
+    return False
+
+
 def _filtered_by_patient(table: exp.Table) -> bool:
-    """patient_id = … (or IN …) must appear in the table's own SELECT: in WHERE,
-    or in the ON clause of the JOIN that brings the table in."""
+    """The table's own SELECT must pin patient_id to literal values in a top-level AND of its
+    WHERE (or of the ON clause that joins it in). OR 1=1, patient_id = patient_id and
+    IN (SELECT ...) do not count."""
     select = table.find_ancestor(exp.Select)
     if not select:
         return False
-    alias = table.alias_or_name
-    scopes = [select.args.get("where")]
+    names = {table.alias_or_name, "", table.name}
+    scopes = [select.args.get("where") and select.args["where"].this]
     join = table.find_ancestor(exp.Join)
     if join is not None and join.find_ancestor(exp.Select) is select:
         scopes.append(join.args.get("on"))
-    for scope in filter(None, scopes):
-        for col in scope.find_all(exp.Column):
-            if col.name == "patient_id" and col.table in (alias, "", table.name) and isinstance(col.parent, (exp.EQ, exp.In)):
+    if any(_pins_patient(t, names) for scope in scopes for t in _and_terms(scope)):
+        return True
+    # A join partner pinned in WHERE pins this table too, through ON this.patient_id = partner.patient_id.
+    where_terms = _and_terms(scopes[0])
+    for t in _and_terms(scopes[1] if len(scopes) > 1 else None):
+        if isinstance(t, exp.EQ) and all(isinstance(c, exp.Column) and c.name == "patient_id" for c in (t.left, t.right)):
+            mine = [c for c in (t.left, t.right) if c.table in names]
+            other = [c for c in (t.left, t.right) if c.table not in names]
+            if mine and other and any(_pins_patient(w, {other[0].table}) for w in where_terms):
                 return True
     return False
 
