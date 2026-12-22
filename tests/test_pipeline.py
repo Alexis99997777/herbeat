@@ -15,12 +15,23 @@ BAD_SQL = {
     "other schema":      "SELECT * FROM pg_catalog.pg_authid",
     "blocked function":  "SELECT pg_sleep(10)",
     "not sql":           "SELEC * FRM nothing",
+    # patient-filter bypasses: each read every patient's rows before the stricter check
+    "or true":           "SELECT * FROM uw.observations o WHERE o.patient_id = 'UW-B' OR 1 = 1",
+    "self compare":      "SELECT * FROM uw.observations o WHERE o.patient_id = o.patient_id",
+    "in subquery":       "SELECT * FROM uw.observations o WHERE o.patient_id IN (SELECT patient_id FROM uw.patients)",
+    "or other column":   "SELECT * FROM uw.observations o WHERE o.patient_id = 'UW-B' OR o.code IS NOT NULL",
 }
 
 
 @pytest.mark.parametrize("name", BAD_SQL)
 def test_validator_rejects(name):
     assert not validate(BAD_SQL[name], explain=False)["ok"]
+
+
+def test_validator_accepts_join_pinned_through_patient_id():
+    sql = ("SELECT e.encounter_id, d.icd10 FROM uw.encounters AS e LEFT JOIN uw.diagnoses AS d "
+           "ON d.encounter_id = e.encounter_id AND d.patient_id = e.patient_id WHERE e.patient_id = 'UW-B'")
+    assert validate(sql, explain=False)["ok"]
 
 
 def test_validator_accepts_filtered_union():
