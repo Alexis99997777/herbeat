@@ -1,47 +1,177 @@
 # Herbeat Backend
 
-A physician-facing agent backend for patient consultations. It locates the same patient across 4 hospital databases, merges the data, computes clinical indicators and population percentiles, and generates answers and diagnostic reports.
+A clinician-facing agent backend for patient consultations. The portal
+pre-materialises EHR data from four hospitals into a single `portal` schema,
+with every clinical row carrying its `source_hospital`. On top of it, a
+three-lane router sends each question down the shallowest path that will
+answer it, while a tiered memory layer and a hybrid retrieval index keep
+follow-ups cheap.
 
-All patient data is synthetic. The reference population used for percentiles is also synthetic.
+All patient data is synthetic. The reference population used for percentiles
+is also synthetic.
 
 ---
 
-## Architecture: one stage per file
+## Architecture: router → 3 lanes
 
 ```
-① patient info ──► ② filter schema ──► ③ sql generate ──► ④ validation ──► ⑤ PostgreSQL ──► ⑥ answer summary ──► ⑦ verify
-   s1_patient.py     s2_schema.py       s3_sqlgen.py        s4_validate.py    s5_execute.py     s6_summary.py         s7_verify.py
-                     + vector_index.py  (Claude)            (sqlglot +        (postgres_fdw     (Claude)              (facts + coverage
-                     (schema vectors)                        EXPLAIN)          + percentiles)                          + safety rules)
+             ┌─────────── Router (rules + optional Haiku confirm) ───────────┐
+             │                                                                │
+             ▼                                                                ▼
+     Fast lane                         Standard lane                   Agentic lane
+     (no retrieval)                    (6-stage pipeline)              (ReAct tool-use loop)
+  ─────────────────             ──────────────────────────         ──────────────────────────
+  chitchat                       s1 patient info                    LangGraph (LLM + tools):
+  ui_action (regex)              s2 schema retrieval + plan           search_schema
+  echo (history)                 [2.5 facts-cache short-circuit]      run_sql
+                                 s3 SQL generation                    search_reports
+                                 s4 validation                      Verifier retry loop
+                                 s5 execution + percentiles         Per-kind system prompt
+                                 5.5 reports RAG                    (reasoning / report /
+                                 s6 summary                          drug / risk / treatment)
+                                 s7 verifier
 ```
 
-| Stage | What it does | File |
+| Lane | Kinds the router sends here | What it does | Cost |
+|---|---|---|---|
+| **fast**      | `chitchat`, `ui_action`, `echo`                                   | No LLM retrieval. Templated replies, regex-parsed UI commands, history echo. | ~0 |
+| **standard**  | `data_lookup`, `knowledge`                                         | The 6-stage SQL pipeline with a facts-cache short-circuit. One deterministic pass. | 1–2 LLM calls |
+| **agentic**   | `reasoning`, `report`, `drug`, `risk`, `treatment`                 | Multi-tool ReAct loop with a verifier retry. Kind-specific system prompt addendum. | N LLM rounds |
+
+The router is rule-based (`app/pipeline/s0_router.py`). When the top rule's
+confidence is below the threshold **and** an OpenRouter key is configured, a
+cheap Haiku call confirms or overrides the rule.
+
+### Standard lane — 6 stages + facts-cache short-circuit
+
+| Stage | File | What it does |
 |---|---|---|
-| ① patient information | Looks up the patient by home-hospital MRN, then matches the same person across all 4 hospitals using an exact match on first name + last name + date of birth + sex. Records with the same name but different DOB, or same DOB but different name, are excluded. | `app/pipeline/s1_patient.py` |
-| ② filter schema + vector index | On startup, reads `information_schema` from the central hub and builds vectors for every table (with columns) and every indicator code across all 4 hospitals. The LLM determines the question intent, then selects the required tables and indicator codes from the retrieval results. | `app/pipeline/s2_schema.py`, `app/vector_index.py` |
-| ③ sql generate model | Claude writes cross-hospital SQL: `UNION ALL` across each hospital's copy of the same table, filtered by each hospital's patient_id, calling `hub.percentile()` on the latest value. | `app/pipeline/s3_sqlgen.py`, `app/sql_templates.py` |
-| ④ validation | Parses with sqlglot, then checks each rule: single statement, read-only, only accesses whitelisted schemas, no blacklisted functions, every hospital table is filtered by patient_id. If all checks pass, runs a PostgreSQL `EXPLAIN`. | `app/pipeline/s4_validate.py` |
-| ⑤ send to PostgreSQL | Executes in a read-only transaction with a statement timeout. The central hub accesses the 4 hospital databases via `postgres_fdw`. Derived values such as BMI and non-HDL trigger an additional SQL query to compute their percentile. | `app/pipeline/s5_execute.py` |
-| ⑥ generate answer summary | Claude writes the answer or diagnostic report from the merged Facts (not raw data rows). Every value is annotated with its source hospital and date. | `app/pipeline/s6_summary.py`, `app/mock_responses.py` |
-| ⑦ verify | Deterministic post-check on the generated text, no LLM. Three layers: (1) every `<number> <unit>` in the summary must match a value in Facts within tolerance; (2) every abnormal lab (above `ref_high` / below `ref_low`) must be mentioned; (3) a small contraindication table flags unsafe combinations (ACE inhibitor + pregnancy, metformin at eGFR <30, statin during lactation, NSAID at eGFR <60). Returns `{ok, verified_claims, unverified_claims, uncovered_flags, safety_warnings}`. | `app/pipeline/s7_verify.py` |
+| ① patient info          | `app/pipeline/s1_patient.py`  | Resolves `patient_id` from the portal (or a legacy `mrn` for dev). |
+| ② filter schema         | `app/pipeline/s2_schema.py`, `app/vector_index.py` | Builds a vector over tables + measure codes at startup. BGE-small-en-v1.5 is the primary encoder (hashed BoW is the fallback if `sentence-transformers` is absent). The LLM picks tables + codes from the top hits. |
+| **②·5 facts cache**     | `app/memory.py`               | If `(patient_id, intent)` is cached within TTL, skip SQL — jump straight to reports + summary. |
+| ③ SQL generation        | `app/pipeline/s3_sqlgen.py`, `app/sql_templates.py` | Writes SQL against the single `portal` schema, filtered by `patient_id`. |
+| ④ validation            | `app/pipeline/s4_validate.py` | sqlglot parse, single-statement + read-only + allowlisted schemas + `patient_id = <session>` guard, plus a PostgreSQL `EXPLAIN`. |
+| ⑤ execution             | `app/pipeline/s5_execute.py`  | Read-only transaction with statement timeout. Computes percentiles, including derived values (BMI, non-HDL). |
+| **⑤·5 reports RAG**     | `app/retrieval/hybrid.py`     | Query-specific hybrid search over `portal.report_chunks`. Patient-scoped. |
+| ⑥ summary               | `app/pipeline/s6_summary.py`  | LLM writes the reply or diagnostic report from merged `Facts`. |
+| ⑦ verifier              | `app/pipeline/s7_verify.py`   | Deterministic post-check: every numeric claim matches `Facts` within tolerance, every out-of-range value is mentioned, no contraindication rules fire. |
 
-Every API response includes a `pipeline` field containing the duration, summary, SQL, validation result, model prompt, and the verification report for each stage. The frontend displays this under "How I got this" below each answer.
+### Agentic lane — tool-use loop
 
-### Database (happy path: all 4 hospitals use PostgreSQL with identical schemas)
+Built on LangGraph. The model drives tool selection; we only dispatch:
 
 ```
-uw_medicine ─┐
-swedish ─────┤  postgres_fdw     ┌─ agent_hub (central hub)
-evergreen ───┼─────────────────► │  uw.* / swedish.* / evergreen.* / vmason.*   ← foreign tables
-virginia_mason┘                   │  hub.hospitals      hospital directory
-                                  │  hub.ref_population reference population (synthetic)
-                                  └  hub.percentile()   percentile function
+START → agent ──(finish_reason=tool_calls)──► tools ──► agent
+          │
+          └──(stop)──► verifier ──(pass)──► END
+                             │
+                             └──(fail + retries>0)──► agent
 ```
 
-- Each hospital database has the same `ehr` schema containing: `patients`, `encounters`, `observations`, `diagnoses`, `medications`, `social_history`.
-- The central hub uses `IMPORT FOREIGN SCHEMA` to mount them as `uw.*`, `swedish.*`, etc., so a single SQL query can span all 4 databases.
-- If a hospital uses a different database engine: SQL Server uses Linked Server, Oracle uses DB Link, MySQL can be mounted via `mysql_fdw`.
-- The API connects using the read-only role `agent_reader`; the central hub connects to hospital databases using the read-only role `hospital_reader`.
+Tools (`app/pipeline/tools.py`):
+
+| Tool              | Does                                                              |
+|-------------------|-------------------------------------------------------------------|
+| `search_schema`   | Top-k tables + measure codes from the startup vector index.       |
+| `run_sql`         | Validate + execute a SELECT. `patient_id` is injected from the session — the LLM can’t spoof it. |
+| `search_reports`  | Hybrid BM25 + dense retrieval over the patient’s report chunks.   |
+
+Each of the 5 agentic kinds (`reasoning`, `report`, `drug`, `risk`,
+`treatment`) gets its own addendum to the base system prompt — output format
+for `report`, drug-interaction checklist for `drug`, risk-score input list
+for `risk`, and so on. See `_KIND_ADDENDUM` in
+`app/pipeline/agentic_loop.py`.
+
+---
+
+## Memory
+
+Three tiers behind one `MemoryStore` interface (`app/memory.py`). Backends:
+in-process dict (default) or Postgres (`agent_mem.*` schema — see
+`db/sql/agent_memory.sql`).
+
+| Tier         | Key                      | Purpose                                                        | Who writes      | Who reads                      |
+|--------------|--------------------------|----------------------------------------------------------------|-----------------|--------------------------------|
+| short-term   | `(thread_id, patient_id)`| Rolling conversation messages (capped per thread)              | every endpoint  | all three lanes                |
+| scratchpad   | `(thread_id, patient_id)`| Per-run intermediate outputs (plan, queries, facts)            | standard lane   | — (reserved; cleared each run) |
+| facts cache  | `(patient_id, intent)`   | TTL-bounded `Facts` reuse so repeat questions skip SQL         | standard lane   | standard lane (②·5)            |
+
+Switching patient must open a new thread — the key pair `(thread_id, mrn/patient_id)` is explicit so an accidentally-reused thread still separates buckets.
+
+---
+
+## Retrieval
+
+Patient-scoped hybrid search over `portal.report_chunks` (`app/retrieval/`):
+
+- **BM25** via Postgres `tsvector` (generated column) + GIN index.
+- **Dense** via `BAAI/bge-small-en-v1.5` (384 dims) stored in a pgvector column.
+- **Fusion** via Reciprocal Rank Fusion (k=60).
+- **Scope**: every query starts with `WHERE patient_id = $1`, a btree
+  pre-filter. At ~100 patients × hundreds of chunks each, exact cosine
+  after the btree filter beats HNSW post-filter (which traverses by
+  similarity before applying the filter and can silently drop results).
+
+If `sentence-transformers` fails to load, the dense signal is skipped and
+the hybrid falls back to lexical-only — never crashes the tool loop.
+
+Ingestion (one-shot):
+```bash
+python -m app.retrieval.ingest              # all reports
+python -m app.retrieval.ingest --patient UW-A
+python -m app.retrieval.ingest --rebuild    # TRUNCATE first
+```
+
+---
+
+## LLM
+
+The real LLM is routed through **OpenRouter** (OpenAI-compatible API), used
+via the `openai` SDK. Four files make LLM calls:
+
+| File                           | Where it hits the API                                       |
+|--------------------------------|-------------------------------------------------------------|
+| `app/llm.py`                   | `OpenRouterLLM._summarize` — standard lane summary          |
+| `app/pipeline/s0_router.py`    | `_llm_confirm` — Haiku router confirmation (low confidence) |
+| `app/pipeline/fast_lane.py`    | `handle_chitchat` — one-shot chat                           |
+| `app/pipeline/agentic_loop.py` | `agent_node` — multi-round tool-use loop                    |
+
+Without `ANTHROPIC_API_KEY` set, every path falls back to a deterministic
+`MockLLM` with templated answers. The env var name is historical — the key
+is an OpenRouter key and the model ids are OpenRouter slugs (e.g.
+`anthropic/claude-sonnet-4.5`).
+
+Config (`.env` or shell):
+```
+ANTHROPIC_API_KEY=sk-or-v1-...
+ANTHROPIC_MODEL=anthropic/claude-sonnet-4.5
+ANTHROPIC_ROUTER_MODEL=anthropic/claude-haiku-4.5
+OPENROUTER_BASE_URL=https://openrouter.ai/api/v1   # optional override
+MEMORY_BACKEND=in_memory                            # or "postgres"
+```
+
+---
+
+## Database
+
+```
+portal.patients        patients, mrn still kept as a legacy alias
+portal.encounters      encounters + source_hospital
+portal.observations    labs + vitals + source_hospital
+portal.diagnoses       ICD-10 + source_hospital
+portal.medications     active + stopped + source_hospital
+portal.social_history
+portal.reports         free-text clinical notes
+portal.report_chunks   hybrid index: body + tsv + vector(384)  (retrieval.sql)
+hub.hospitals          display-name lookup joined via source_hospital
+hub.ref_population     synthetic percentile reference
+hub.percentile()       percentile function
+agent_mem.*            memory backend when MEMORY_BACKEND=postgres (optional)
+```
+
+The portal is pre-materialised from four source hospitals during ingestion
+(`db/sql/central.sql`). The `source_hospital` column on every clinical table
+is how we preserve provenance without physically splitting the data.
 
 ---
 
@@ -54,19 +184,32 @@ docker compose up --build
 # Open http://localhost:8000
 ```
 
-On first startup, all 4 hospital databases and the central hub are created and seeded automatically. To reset the data, run `docker compose down -v`.
+First startup seeds the portal. `docker compose down -v` wipes it.
 
-### Option 2: Local PostgreSQL 16 (no Docker)
+### Option 2: Local PostgreSQL 16
 
-Requires PostgreSQL 16 (with `postgres_fdw`) installed locally, and the setup script must be run as a superuser:
+Requires PostgreSQL 16 + the `vector` extension (pgvector). Run the setup
+as a superuser:
 
 ```bash
-# 1. Create databases (hub connects to hospitals via unix socket; local pg_hba must have trust for local)
-PGHOST=/var/run/postgresql PGUSER=postgres FDW_HOST=/var/run/postgresql bash db/setup.sh
+# 1. Install pgvector (mac)
+brew install pgvector
 
-# 2. Start the API
+# 2. Create databases + seed portal
+PGHOST=/var/run/postgresql PGUSER=postgres bash db/setup.sh
+
+# 3. Enable extensions (as superuser) and apply the retrieval migration
+psql -U postgres -d agent_hub -c "CREATE EXTENSION IF NOT EXISTS vector;"
+psql "$DATABASE_URL" -f db/sql/retrieval.sql
+
+# 4. Python env
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+
+# 5. Ingest report chunks (needs portal.reports to be populated first)
+python -m app.retrieval.ingest
+
+# 6. Start the API
 export DATABASE_URL="postgresql://agent_reader:agent_reader@localhost:5432/agent_hub"
 uvicorn app.main:app --reload --port 8000
 ```
@@ -74,82 +217,106 @@ uvicorn app.main:app --reload --port 8000
 ### Tests
 
 ```bash
-pytest -q     # 16 tests: SQL validation blocking, cross-hospital identity matching, data merging, 6 question intents
+pytest -q
+```
+
+### Evaluation
+
+Retrieval quality, hybrid vs lexical baseline:
+```bash
+python -m benchmarks.eval_retrieval --compare --k 5
+```
+Reports `Recall@k` + `MRR` per method. Fill in `relevant_report_ids` in
+`benchmarks/retrieval_golden.jsonl` before running — queries without a gold
+list will show as misses.
+
+SQL-injection / exfiltration adversarial suite:
+```bash
+python -m benchmarks.adversarial_sql
 ```
 
 ---
 
 ## API
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/` | EHR page with agent component, pre-populated with real query data on load |
-| GET | `/api/health` | Database and schema vector index status |
-| GET | `/api/patients/{mrn}/context` | Data for the Indicators and Sources pages: raw data, sources, merged findings, diagnostic report |
-| GET | `/api/patients/{mrn}/report` | Diagnostic report only |
-| POST | `/api/agent/chat` | Follow-up questions. Request body: `{"messages":[{"role":"user","content":"..."}],"mrn":"004417285"}` |
+| Method | Path                                      | Purpose                                                                            |
+|--------|-------------------------------------------|------------------------------------------------------------------------------------|
+| GET    | `/`                                       | EHR page with the agent widget, pre-populated with query data on load              |
+| GET    | `/api/health`                             | Database + schema index + LLM status                                               |
+| GET    | `/api/patients`                           | Portal patient directory                                                           |
+| GET    | `/api/patients/{mrn}/context`             | Indicators / Sources / Findings for the sidebar tabs                               |
+| GET    | `/api/patients/{mrn}/report`              | Pre-rendered diagnostic report                                                     |
+| GET    | `/api/reports` · `/reports/{mrn}/{file}`  | Report library (list + fetch a single report)                                      |
+| POST   | `/api/agent/chat`                         | Chat turn. Body: `{"messages":[{"role":"user","content":"..."}],"mrn":"..."}`      |
 
 ```bash
 curl -s localhost:8000/api/agent/chat -H 'content-type: application/json' \
   -d '{"messages":[{"role":"user","content":"Why is she so tired?"}],"mrn":"004417285"}'
 ```
 
-Returns: `{reply, citations, intent, pipeline:[6 stages]}`
+Response: `{reply, citations, intent, route, pipeline:[…]}` where `route` is
+the Router's decision and `pipeline` is the trace the frontend renders under
+"How I got this". Agentic-lane responses also include `verification` and the
+tool-call trace.
 
-Question intents recognized by the model:
+### Question kinds (what the Router emits)
 
-| Intent | Example question |
-|---|---|
-| fatigue | Why is she so tired? |
-| outside | What changed at outside hospitals? |
-| metabolic | Explain metabolic syndrome criteria |
-| cv | What is her cardiovascular risk? |
-| plan | Draft an assessment & plan |
-| lookup | Ask about a specific indicator, e.g. "ldl trend" — resolved via vector search |
-| summary | Returned when none of the above match |
+| Lane       | Kind          | Example                                                               |
+|------------|---------------|-----------------------------------------------------------------------|
+| fast       | `chitchat`    | "hi", "thanks", "再解释一下"                                           |
+| fast       | `ui_action`   | "open indicators tab", "导出报告"                                      |
+| fast       | `echo`        | "say that again"                                                      |
+| standard   | `data_lookup` | "latest HbA1c", "her LDL trend"                                       |
+| standard   | `knowledge`   | "what's the ADA cutoff for A1c"                                       |
+| agentic    | `reasoning`   | "differential for her fatigue"                                        |
+| agentic    | `risk`        | "10-year ASCVD risk"                                                  |
+| agentic    | `treatment`   | "should we start a statin?"                                           |
+| agentic    | `drug`        | "interaction between warfarin and the new antibiotic"                 |
+| agentic    | `report`      | "draft the diagnostic report"                                         |
 
 ---
-
-## Switching to a Real Claude Model
-
-Only `app/llm.py` needs to change. Write a new class with the same `call(task, prompt, **inputs)` method: send `prompt` to the model, parse the returned JSON, and put it in `LLMResult.output`. Then replace the `llm` instance at the bottom of the file with your class.
-
-Required output fields per task:
-
-| task | returns |
-|---|---|
-| `route` | `{intent, retrieval_query}` |
-| `filter_schema` | `{intent, codes, tables, reason}` |
-| `write_sql` | `{queries:[{name, purpose, sql}]}` |
-| `summarize` | `{reply, citations}` |
-| `report` | `{lead, conditions, steps, findings}` |
-
-SQL produced by a real model still passes through stage ④ validation, and generated prose still passes through stage ⑦ verification — both layers are deterministic and do not need to change when the LLM is swapped.
-
-## Adding a Hospital
-
-1. Create a new database, run `db/sql/hospital_schema.sql`, and import the hospital's data.
-2. In `agent_hub`, run in order: `CREATE SERVER`, `CREATE USER MAPPING`, `CREATE SCHEMA xxx`, `IMPORT FOREIGN SCHEMA ehr FROM SERVER ... INTO xxx`, then insert a row into `hub.hospitals`.
-3. Add the schema name to `ALLOWED_SCHEMAS` in `s4_validate.py`.
 
 ## Directory
 
 ```
 app/
-  main.py               FastAPI routes, serves the frontend page, injects startup data
-  llm.py                LLM interface
-  mock_responses.py     Model answers and reports (numbers come from real queries)
-  sql_templates.py      SQL shapes generated by the SQL model
-  vector_index.py       Schema vector index (hash bag-of-words + character trigrams, swappable with pgvector)
-  facts.py              Query results → merged patient view + derived calculations
-  clinical.py           BMI, blood pressure staging, eGFR (CKD-EPI 2021), transferrin saturation, metabolic syndrome, AHA PREVENT
-  frontend_adapter.py   Transforms data into the format expected by window.Herbeat on the frontend
-  catalog.py            Indicator codes, display names, search synonyms
-  pipeline/             Stages s1 – s7 (s7 = deterministic verifier: facts + coverage + safety)
-  static/index.html     Frontend page (same as the artifact; replaced with real data when served by the backend)
+  main.py                FastAPI routes, serves the frontend page
+  config.py              Env-var config, loads .env
+  llm.py                 LLM interface (MockLLM + OpenRouterLLM)
+  mock_responses.py      Deterministic answers used when no API key is set
+  memory.py              3-tier memory (short-term / scratchpad / facts cache)
+  facts.py               Query results → merged patient view + derived calcs
+  clinical.py            BMI, BP staging, eGFR (CKD-EPI 2021), metabolic syndrome, AHA PREVENT
+  vector_index.py        Startup schema vector (BGE primary, hashed BoW fallback)
+  frontend_adapter.py    Shape adapter for window.Herbeat on the frontend
+  catalog.py             Indicator codes, display names, synonyms
+  sql_templates.py       SQL shapes emitted by the standard lane
+  pipeline/
+    __init__.py          6-stage pipeline + facts-cache short-circuit
+    s0_router.py         Rule-based router + Haiku confirm
+    s1_patient.py … s7_verify.py
+    fast_lane.py         chitchat / ui_action / echo
+    agentic_loop.py      LangGraph ReAct loop + per-kind prompts
+    tools.py             Tool schemas (OpenAI function-calling) + dispatch
+  retrieval/
+    __init__.py          search()
+    embedder.py          BGE-small-en-v1.5 singleton
+    chunker.py           Sentence-aware ~500-char windows with overlap
+    hybrid.py            BM25 + dense + RRF, patient-scoped
+    ingest.py            CLI: chunk + embed portal.reports → portal.report_chunks
+  static/index.html      Frontend page
 db/
-  setup.sh              Creates all 4 hospital databases + central hub
-  init/00_setup.sh      Called automatically on first Docker startup
-  sql/                  Schemas, per-hospital seed data, central hub (fdw, reference population, percentile function)
-tests/                  pytest
+  setup.sh               Creates portal + hub + optional agent_mem
+  init/00_setup.sh       Called automatically on first Docker startup
+  sql/
+    central.sql          portal schema, hub tables, percentile function
+    hospital_schema.sql  Source-hospital DDL reference
+    seed_*.sql           Per-hospital seed data (merged into portal)
+    retrieval.sql        portal.report_chunks + GIN + btree + pgvector
+    agent_memory.sql     agent_mem schema (optional Postgres memory backend)
+benchmarks/
+  eval_retrieval.py      Recall@k + MRR, hybrid vs lexical baseline
+  retrieval_golden.jsonl Golden query set (fill in relevant_report_ids)
+  adversarial_sql.py     SQL-injection / exfiltration suite
+tests/                   pytest
 ```

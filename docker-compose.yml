@@ -1,9 +1,12 @@
 services:
   db:
-    image: postgres:16
+    # pgvector/pgvector ships Postgres 16 + the `vector` extension prebuilt;
+    # needed for the hybrid retrieval index on portal.report_chunks.
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_PASSWORD: postgres
       AGENT_PASSWORD: agent_reader
+      AGENT_WRITER_PASSWORD: agent_writer
     volumes:
       - ./db:/db:ro
       - ./db/init:/docker-entrypoint-initdb.d:ro

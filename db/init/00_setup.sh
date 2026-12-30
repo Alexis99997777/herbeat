@@ -4,4 +4,5 @@
 # postgres_fdw uses to reach the hospital databases inside the same container.
 set -euo pipefail
 PGHOST=/var/run/postgresql PGUSER="$POSTGRES_USER" FDW_HOST=/var/run/postgresql \
-  AGENT_PASSWORD="${AGENT_PASSWORD:-agent_reader}" bash /db/setup.sh
+  AGENT_PASSWORD="${AGENT_PASSWORD:-agent_reader}" \
+  AGENT_WRITER_PASSWORD="${AGENT_WRITER_PASSWORD:-agent_writer}" bash /db/setup.sh
