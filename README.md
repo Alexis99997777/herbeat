@@ -82,6 +82,10 @@ Tools (`app/pipeline/tools.py`):
 | `run_sql`         | Validate + execute a SELECT. `patient_id` is injected from the session — the LLM can’t spoof it. |
 | `search_reports`  | Hybrid BM25 + dense retrieval over the patient’s report chunks.   |
 
+Any tools surfaced by external MCP servers (see [MCP](#mcp)) are appended to
+this list at runtime with a `<server>__<tool>` namespace prefix, so the LLM
+can call them exactly the same way as the built-in three.
+
 Each of the 5 agentic kinds (`reasoning`, `report`, `drug`, `risk`,
 `treatment`) gets its own addendum to the base system prompt — output format
 for `report`, drug-interaction checklist for `drug`, risk-score input list
@@ -154,7 +158,58 @@ ANTHROPIC_MODEL=anthropic/claude-sonnet-4.5
 ANTHROPIC_ROUTER_MODEL=anthropic/claude-haiku-4.5
 OPENROUTER_BASE_URL=https://openrouter.ai/api/v1   # optional override
 MEMORY_BACKEND=in_memory                            # or "postgres"
+EXTERNAL_MCP_SERVERS=[]                             # see "MCP" below
 ```
+
+---
+
+## MCP
+
+Herbeat is both an **MCP server** (exposes its tools) and an **MCP client**
+(consumes tools from other servers). The in-process agentic loop still calls
+internal tools directly for zero IPC overhead — MCP only kicks in at the two
+external boundaries.
+
+### Server — expose Herbeat's tools to other systems
+
+`app/mcp/server.py` wraps the agentic tool surface
+(`search_schema`, `run_sql`, `search_reports`) plus a high-level
+`answer_data_lookup` convenience tool. Stdio transport.
+
+```bash
+python -m app.mcp.server
+```
+
+Because MCP tool calls are stateless, every schema exposed here promotes
+`patient_id` to an **explicit required argument** — external callers can't
+share our in-process session ctx. Authn/authz for which `patient_id` a
+consumer may query is left to the layer fronting the transport.
+
+Any MCP client (Claude Desktop, another agent framework, a sibling UW
+service) can register this command and get our tools automatically.
+
+### Client — consume tools from external MCP servers
+
+`app/mcp/client.py` reads `EXTERNAL_MCP_SERVERS` at startup, opens one
+persistent stdio session per server, fetches each server's `list_tools`,
+and makes them available to the agentic loop. External tool names are
+namespaced as `<server>__<tool>` so there's no collision risk with ours.
+
+Configure via env var (JSON list):
+```jsonc
+EXTERNAL_MCP_SERVERS='[
+  {"name":"drugs","transport":"stdio","command":"python","args":["-m","mycompany.drug_mcp"]},
+  {"name":"guidelines","transport":"stdio","command":"node","args":["/path/uptodate-mcp.js"]}
+]'
+```
+
+The agentic loop merges schemas automatically — the LLM will see
+`drugs__check_interactions`, `guidelines__lookup`, etc. alongside the
+built-in tools, and `tools_node` routes external calls through the MCP
+client instead of `tools.handle()`.
+
+If `EXTERNAL_MCP_SERVERS` is empty (the default), the client is idle and
+the agentic loop sees only the three internal tools — nothing to configure.
 
 ---
 
@@ -218,6 +273,9 @@ python -m app.retrieval.ingest
 # 6. Start the API
 export DATABASE_URL="postgresql://agent_reader:agent_reader@localhost:5432/agent_hub"
 uvicorn app.main:app --reload --port 8000
+
+# 7. (Optional) Expose Herbeat's tools over MCP in a separate process
+python -m app.mcp.server
 ```
 
 ### Tests
@@ -257,7 +315,7 @@ python -m benchmarks.adversarial_sql
 
 ```bash
 curl -s localhost:8000/api/agent/chat -H 'content-type: application/json' \
-  -d '{"messages":[{"role":"user","content":"Why is she so tired?"}],"mrn":"004417285"}'
+  -d '{"messages":[{"role":"user","content":"Why is she so tired?"}],"patient_id":"UW-A"}'
 ```
 
 Response: `{reply, citations, intent, route, pipeline:[…]}` where `route` is
@@ -310,6 +368,10 @@ app/
     chunker.py           Sentence-aware ~500-char windows with overlap
     hybrid.py            BM25 + dense + RRF, patient-scoped
     ingest.py            CLI: chunk + embed portal.reports → portal.report_chunks
+  mcp/
+    __init__.py          Package doc: Herbeat ↔ MCP, both directions
+    server.py            Herbeat as MCP server (stdio). `python -m app.mcp.server`
+    client.py            Herbeat as MCP client; connects to EXTERNAL_MCP_SERVERS
   static/index.html      Frontend page
 db/
   setup.sh               Creates portal + hub + optional agent_mem

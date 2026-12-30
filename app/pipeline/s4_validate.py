@@ -17,9 +17,12 @@ from .. import db
 
 ALLOWED_SCHEMAS = {"portal", "hub"}
 # Tables that are inherently patient-scoped — every SELECT against them must
-# pin patient_id to a literal.
-PATIENT_FILTERED_TABLES = {"observations", "encounters", "diagnoses", "medications",
-                           "social_history", "reports"}
+# pin patient_id to a literal. `patients` is on this list: without it, the LLM
+# could issue `SELECT * FROM portal.patients` and exfiltrate every patient's
+# name + DOB + mrn. With it on the list, the session guard
+# (expected_patient_id) further confines access to the session's own row.
+PATIENT_FILTERED_TABLES = {"patients", "observations", "encounters", "diagnoses",
+                           "medications", "social_history", "reports", "report_chunks"}
 BLOCKED_FUNCS = {"pg_sleep", "dblink", "dblink_exec", "pg_read_file", "pg_read_binary_file", "lo_import",
                  "lo_export", "set_config", "pg_terminate_backend", "pg_cancel_backend", "copy"}
 WRITE_NODES = (exp.Insert, exp.Update, exp.Delete, exp.Merge, exp.Create, exp.Drop, exp.Alter,

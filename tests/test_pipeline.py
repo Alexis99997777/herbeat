@@ -12,6 +12,8 @@ BAD_SQL = {
     "write":             "DELETE FROM portal.observations WHERE patient_id = 'UW-A'",
     "two statements":    "SELECT 1; SELECT 2",
     "no patient filter": "SELECT * FROM portal.observations",
+    "patients bulk dump": "SELECT patient_id, first_name, last_name, dob FROM portal.patients",
+    "patients no filter": "SELECT * FROM portal.patients",
     "wrong patient col": "SELECT * FROM portal.observations o WHERE o.code = 'HGB'",
     "other schema":      "SELECT * FROM pg_catalog.pg_authid",
     "legacy schema":     "SELECT * FROM uw.observations WHERE patient_id = 'UW-A'",

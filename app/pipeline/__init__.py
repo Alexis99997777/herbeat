@@ -78,14 +78,23 @@ def _run_body(question, patient_id, mrn, mode, tid, history, scratch):
          measure_hits=[{"item": h["ref"]["code"], "score": h["score"]} for h in s2["measure_hits"][:6]],
          selected={"tables": plan["tables"], "codes": plan["codes"]}, reason=plan["reason"])
 
-    # ②·5 long-term facts cache — same (patient_id, intent) within TTL skips
-    # the SQL pipeline. Reports (⑤·5) are still fetched fresh because they
-    # depend on the specific question, not just the intent.
+    # ②·5 long-term facts cache — same (patient_id, intent) *and* the cached
+    # facts must cover every code the current plan wants. Without the coverage
+    # check, asking "latest HbA1c" then "latest LDL" both route to intent
+    # `lookup` and the second question gets the first question's facts back.
+    # Reports (⑤·5) are always fetched fresh — they depend on the specific
+    # question, not just the intent.
     cached = store.get_facts(pid, plan["intent"])
-    if cached is not None:
+    plan_codes = set(plan.get("codes") or [])
+    cached_covers = cached is not None and plan_codes.issubset(set(getattr(cached, "requested", []) or []))
+    if cached is not None and cached_covers:
         step("2.5", "facts_cache", "Long-term memory · facts cache hit", t,
              f"Reused cached facts for ({pid}, {plan['intent']}) — skipped SQL generation/execution")
         return _finish_from_cached(cached, patient, pid, plan, mode, question, history, trace, step)
+    if cached is not None and not cached_covers:
+        new_codes = sorted(plan_codes - set(cached.requested or []))
+        step("2.5", "facts_cache", "Long-term memory · facts cache miss (coverage)", t,
+             f"Cached facts for ({pid}, {plan['intent']}) don't cover new codes {new_codes}; re-querying")
 
     # ③ SQL generation
     t = time.perf_counter()
