@@ -14,8 +14,8 @@ from .catalog import MEASURES, DISPLAY_ORDER
 PROMPTS = {
     "route": "Classify the clinician's question into an intent and write a retrieval query for the schema index.\nQuestion: {question}",
     "filter_schema": "From these candidate tables and measures, choose only what is needed to answer.\nQuestion: {question}\nIntent: {intent}\nCandidate tables:\n{tables}\nCandidate measures:\n{measures}\nReturn JSON {{tables, codes}}.",
-    "write_sql": "Write PostgreSQL that reads the selected tables across every linked hospital schema (identical layouts) with UNION ALL, filters by each hospital's patient_id, and adds hub.percentile() for the latest value of each code.\nPlan: {plan}\nLinked patients: {links}",
-    "summarize": "Answer the clinician in 3-6 sentences using only these facts; cite the hospital and date for each value.\nQuestion: {question}\nFacts: {facts}",
+    "write_sql": "Write PostgreSQL that reads the selected tables from the single `portal` schema and filters by patient_id. `source_hospital` is a column on every clinical table — JOIN hub.hospitals for the display name. Call hub.percentile() on the latest value of each code.\nPlan: {plan}\nPatient id: {patient_id}",
+    "summarize": "Answer the clinician in 3-6 sentences using only these facts; cite the hospital and date for each value. Resolve any pronouns using the prior turns, but never invent numbers that are not in Facts.\nPrior turns:\n{history}\nQuestion: {question}\nFacts: {facts}",
     "report": "Write a diagnostic decision-support report: likely conditions ranked High / Moderate / Rule out with evidence, then next steps grouped Order / Treat / Follow up.\nFacts: {facts}",
 }
 
@@ -84,17 +84,17 @@ class MockLLM:
                           + (f" for {len(codes)} measures." if codes else ".")}
 
     # ---- stage 3: SQL generation -------------------------------------------------
-    def _write_sql(self, plan: dict, links: dict, sex: str, age_band: str):
+    def _write_sql(self, plan: dict, patient_id: str, sex: str, age_band: str):
         queries = []
         if "observations" in plan["tables"] and plan["codes"]:
-            queries.append({"name": "observations", "purpose": "Every reading of the selected measures from all linked hospitals, newest first, with population percentile for the latest",
-                            "sql": sql_templates.observations(links, plan["codes"], sex, age_band)})
+            queries.append({"name": "observations", "purpose": "Every reading of the selected measures, newest first, with population percentile for the latest",
+                            "sql": sql_templates.observations(patient_id, plan["codes"], sex, age_band)})
         if "encounters" in plan["tables"]:
-            queries.append({"name": "encounters", "purpose": "Visits and their diagnoses at every linked hospital",
-                            "sql": sql_templates.encounters(links)})
+            queries.append({"name": "encounters", "purpose": "Visits and their diagnoses from the portal",
+                            "sql": sql_templates.encounters(patient_id)})
         if "social_history" in plan["tables"] or "medications" in plan["tables"]:
             queries.append({"name": "risk_inputs", "purpose": "Smoking, family history and active medications",
-                            "sql": sql_templates.risk_inputs(links)})
+                            "sql": sql_templates.risk_inputs(patient_id)})
         return {"queries": queries}
 
     def _write_derived_sql(self, values: dict, sex: str, age_band: str):
@@ -102,11 +102,79 @@ class MockLLM:
                              "sql": sql_templates.derived_percentiles(values, sex, age_band)}]}
 
     # ---- stage 6: answer + report ------------------------------------------------
-    def _summarize(self, question: str, intent: str, facts):
+    def _summarize(self, question: str, intent: str, facts, history=None):
+        # Mock ignores history; a real LLM client will use it to resolve pronouns.
         return mock_responses.answer(question, intent, facts)
 
     def _report(self, facts):
         return mock_responses.report(facts)
 
 
-llm = MockLLM()
+class OpenRouterLLM(MockLLM):
+    """Real LLM client via OpenRouter (OpenAI-compatible API). Subclasses
+    MockLLM so stages that have not been migrated yet (route / filter_schema /
+    write_sql / report) still resolve through the deterministic mock — only
+    `_summarize` talks to the API for now.
+
+    Fails safe: if the API call errors out, we fall back to the mock reply so
+    the demo keeps working. Switch model / API key via env vars."""
+    model = "openrouter"
+
+    def __init__(self):
+        from openai import OpenAI  # local import keeps `pip install` optional for mock-only deployments
+        self._client = OpenAI(api_key=config.ANTHROPIC_API_KEY, base_url=config.OPENROUTER_BASE_URL)
+        self.model = config.ANTHROPIC_MODEL
+
+    def _summarize(self, question: str, intent: str, facts, history=None):
+        import json as _json
+
+        system = (
+            "You are a clinical decision-support assistant speaking to a clinician. "
+            "Answer in 3-6 sentences using ONLY the facts provided. Cite the hospital "
+            "and date for each value you mention. Never invent numbers. If a value is "
+            "missing from Facts, say so explicitly."
+        )
+        facts_digest = _json.dumps(
+            {"patient": facts.patient,
+             "latest": {c: facts.latest(c) for c in facts.obs},
+             "derived": {k: v for k, v in facts.derived.items() if k != "metabolic_syndrome"},
+             "missing": facts.missing,
+             "outside_visits": len(facts.outside_encounters())},
+            default=str,
+        )[:3000]
+        messages = [{"role": "system", "content": system}]
+        for m in (history or []):
+            if m.get("role") in ("user", "assistant") and m.get("content"):
+                messages.append({"role": m["role"], "content": m["content"]})
+        messages.append({"role": "user",
+                         "content": f"Intent: {intent}\nQuestion: {question}\n\nFacts (authoritative, JSON):\n{facts_digest}"})
+
+        try:
+            resp = self._client.chat.completions.create(
+                model=self.model,
+                max_tokens=config.ANTHROPIC_MAX_TOKENS,
+                messages=messages,
+            )
+            text = (resp.choices[0].message.content or "").strip()
+            return {"reply": text, "citations": []}
+        except Exception as e:  # noqa: BLE001  — placeholder: don't break the demo if the API hiccups
+            fallback = mock_responses.answer(question, intent, facts)
+            fallback["reply"] = f"[openrouter fallback: {type(e).__name__}] " + fallback.get("reply", "")
+            return fallback
+
+
+# Back-compat alias — some imports still reference the old name.
+AnthropicLLM = OpenRouterLLM
+
+
+def _build_llm():
+    if config.ANTHROPIC_API_KEY:
+        try:
+            return OpenRouterLLM()
+        except Exception as e:  # noqa: BLE001  — openai package missing or init failed
+            import logging
+            logging.getLogger("herbeat").warning("OpenRouter init failed (%s); falling back to MockLLM", e)
+    return MockLLM()
+
+
+llm = _build_llm()

@@ -1,0 +1,10 @@
+{"query": "postpartum hemorrhage", "patient_id": "UW-A", "relevant_report_ids": [], "notes": "Expect L&D / delivery note mentioning PPH"}
+{"query": "preeclampsia blood pressure", "patient_id": "UW-A", "relevant_report_ids": [], "notes": "Expect notes with hypertensive readings in third trimester"}
+{"query": "breastfeeding plan", "patient_id": "UW-B", "relevant_report_ids": [], "notes": "Discharge summary or lactation consult"}
+{"query": "cesarean section wound", "patient_id": "UW-C", "relevant_report_ids": [], "notes": "Op note / post-op follow-up"}
+{"query": "depression screening", "patient_id": "UW-D", "relevant_report_ids": [], "notes": "PHQ-9 or EPDS mention"}
+{"query": "fetal heart rate monitoring", "patient_id": "UW-A", "relevant_report_ids": [], "notes": "Intrapartum trace commentary"}
+{"query": "venous thromboembolism prophylaxis", "patient_id": "UW-C", "relevant_report_ids": [], "notes": "DVT prophylaxis plan after C-section"}
+{"query": "newborn APGAR score", "patient_id": "UW-B", "relevant_report_ids": [], "notes": "Delivery note"}
+{"query": "gestational diabetes glucose tolerance test", "patient_id": "UW-A", "relevant_report_ids": [], "notes": "Antepartum OB visit notes"}
+{"query": "postpartum follow-up visit", "patient_id": "UW-D", "relevant_report_ids": [], "notes": "6-week postpartum check"}

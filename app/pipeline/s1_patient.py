@@ -1,48 +1,48 @@
 """Stage 1 — patient information.
 
-Starts from the local MRN, then finds the same person in every hospital.
-Candidates share the surname and either the DOB or the first name; only an
-exact match on first name + last name + DOB + sex is linked (deterministic
-matching, the usual first rule of a master patient index)."""
+The portal session hands in a `patient_id` already resolved against the
+canonical UW Medicine patient index (identity linking across the four
+hospital feeds happens once at ingestion, not at query time — see
+`db/sql/central.sql`). All this stage does is load the demographic row the
+rest of the pipeline needs (age / sex / age-band for percentile math).
+
+The chat endpoint still accepts the legacy `mrn` for dev convenience, so
+`run()` can be called with either `patient_id=` (preferred) or `mrn=`
+(fallback)."""
 from datetime import date
 
-from .. import clinical, config, db, sql_templates
-from . import s4_validate
+from .. import clinical, db
 
 
-def hospitals() -> list[dict]:
-    return db.query("SELECT code, display_name, feed_type, is_local FROM hub.hospitals ORDER BY is_local DESC, code")
+def _row(where: str, value: str) -> dict:
+    rows = db.query(
+        f"SELECT patient_id, mrn, first_name, last_name, dob, sex FROM portal.patients WHERE {where} = %s",
+        (value,),
+    )
+    if not rows:
+        raise LookupError(f"No patient with {where}={value!r} in portal")
+    return rows[0]
 
 
-def run(mrn: str, today: date | None = None) -> dict:
-    hosp = [h["code"] for h in hospitals()]
-    sql = sql_templates.identity(hosp, config.LOCAL_HOSPITAL, mrn)
-    check = s4_validate.validate(sql, explain=False)
-    if not check["ok"]:
-        raise RuntimeError("identity SQL failed validation: " + "; ".join(check["errors"]))
-    rows = db.query(sql)
-    anchor = next((r for r in rows if r["hospital"] == config.LOCAL_HOSPITAL and r["mrn"] == mrn), None)
-    if not anchor:
-        raise LookupError(f"No patient with MRN {mrn} at {config.LOCAL_HOSPITAL}")
-
-    links, candidates = {}, []
-    for r in rows:
-        reasons = [label for label, same in [
-            ("first name", r["first_name"].lower() == anchor["first_name"].lower()),
-            ("last name", r["last_name"].lower() == anchor["last_name"].lower()),
-            ("date of birth", r["dob"] == anchor["dob"]),
-            ("sex", r["sex"] == anchor["sex"]),
-        ] if not same]
-        linked = not reasons and r["hospital"] not in links
-        if linked:
-            links[r["hospital"]] = r["patient_id"]
-        candidates.append({"hospital": r["hospital"], "patient_id": r["patient_id"], "mrn": r["mrn"],
-                           "name": f"{r['first_name']} {r['last_name']}", "dob": r["dob"].isoformat(),
-                           "linked": linked, "reason": "exact match" if linked else "differs: " + ", ".join(reasons)})
+def run(patient_id: str | None = None, mrn: str | None = None, today: date | None = None) -> dict:
+    """Load the patient row. Supply `patient_id` (portal session) or `mrn`
+    (dev fallback); at least one is required."""
+    if patient_id:
+        r = _row("patient_id", patient_id)
+    elif mrn:
+        r = _row("mrn", mrn)
+    else:
+        raise ValueError("s1_patient.run requires patient_id or mrn")
 
     today = today or date.today()
-    age = clinical.age_on(anchor["dob"], today)
-    patient = {"name": f"{anchor['first_name']} {anchor['last_name']}", "sex": anchor["sex"], "age": age,
-               "dob": anchor["dob"].isoformat(), "mrn": mrn,
-               "age_band": f"{age // 10 * 10}-{age // 10 * 10 + 9}"}
-    return {"patient": patient, "links": links, "candidates": candidates, "sql": sql}
+    age = clinical.age_on(r["dob"], today)
+    patient = {
+        "name": f"{r['first_name']} {r['last_name']}",
+        "sex": r["sex"],
+        "age": age,
+        "dob": r["dob"].isoformat(),
+        "mrn": r["mrn"],
+        "patient_id": r["patient_id"],
+        "age_band": f"{age // 10 * 10}-{age // 10 * 10 + 9}",
+    }
+    return {"patient": patient, "patient_id": r["patient_id"]}

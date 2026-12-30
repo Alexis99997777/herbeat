@@ -1,7 +1,7 @@
 """Stage 5 — send the validated SQL to PostgreSQL.
 
-Runs in a read-only transaction with a statement timeout. The hub resolves
-uw.* / swedish.* / evergreen.* / vmason.* through postgres_fdw, and
+Runs in a read-only transaction with a statement timeout. All queries hit the
+single `portal` schema (data was materialised there at ingestion time);
 hub.percentile() turns each latest value into a population percentile."""
 import time
 

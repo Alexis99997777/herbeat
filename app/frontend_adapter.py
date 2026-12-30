@@ -55,8 +55,8 @@ def raw_groups(f) -> dict:
          "t": "Yes" if risk.get("smoking") == "current" else f"No ({risk.get('smoking', 'unknown')})", "src": risk.get("social_source") or "—"},
         {"k": "dm", "n": "Diabetes", "v": int(dm),
          "t": "Yes" if dm else ("No (prediabetes)" if a1c is not None and a1c >= 5.7 else "No"), "src": f.latest("A1C")["source"] if a1c is not None else "—"},
-        {"k": "bptx", "n": "On BP medication", "v": int(risk.get("bp_tx", False)), "t": "Yes" if risk.get("bp_tx") else "No", "src": f"{len(f.links)} sources merged"},
-        {"k": "statin", "n": "On statin", "v": int(risk.get("statin", False)), "t": "Yes" if risk.get("statin") else "No", "src": f"{len(f.links)} sources merged"},
+        {"k": "bptx", "n": "On BP medication", "v": int(risk.get("bp_tx", False)), "t": "Yes" if risk.get("bp_tx") else "No", "src": f"{len(f.sources) or 1} source{'s' if (len(f.sources) or 1) != 1 else ''} merged"},
+        {"k": "statin", "n": "On statin", "v": int(risk.get("statin", False)), "t": "Yes" if risk.get("statin") else "No", "src": f"{len(f.sources) or 1} source{'s' if (len(f.sources) or 1) != 1 else ''} merged"},
     ]
     if risk.get("family_history"):
         groups["Cardiovascular risk inputs"].append(
@@ -76,6 +76,12 @@ def indicators_html(mrn: str):
 
 
 def boot(out: dict) -> dict:
+    """Payload the Herbeat plugin renders for the clinician.
+
+    Herbeat's whole job is to show the clinician *analysis* of the structured
+    data we extracted from the UW Medicine portal's PDFs/DOCs — Indicators,
+    Sources, Findings, derived percentiles, risk scores. The native UW
+    Medicine EHR doesn't surface these; that's why this plugin exists."""
     f, rep = out["facts"], out["report"]
     sbp = f.latest("SBP")
     story = patient_stories.get(f.patient["mrn"])

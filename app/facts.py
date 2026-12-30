@@ -20,13 +20,14 @@ def num(x):
 @dataclass
 class Facts:
     patient: dict
-    links: dict
+    patient_id: str
     obs: dict = field(default_factory=dict)          # code -> [row, ...] newest first
     encounters: list = field(default_factory=list)
     risk: dict = field(default_factory=dict)
     derived: dict = field(default_factory=dict)
     requested: list = field(default_factory=list)
-    sources: list = field(default_factory=list)
+    sources: list = field(default_factory=list)      # distinct source_hospital codes seen in results
+    reports: list = field(default_factory=list)      # RAG snippets, each {report_id, source_hospital, date, excerpt}
 
     # -- access helpers ------------------------------------------------------------
     def latest(self, code):
@@ -55,14 +56,16 @@ class Facts:
         return {d["icd10"] for e in self.encounters if e["is_local"] for d in e["dx"]}
 
 
-def build(patient, links, results: dict, requested: list) -> Facts:
-    f = Facts(patient=patient, links=links, requested=requested)
+def build(patient, patient_id: str, results: dict, requested: list) -> Facts:
+    f = Facts(patient=patient, patient_id=patient_id, requested=requested)
+    sources: set[str] = set()
     for r in results.get("observations", []):
         f.obs.setdefault(r["code"], []).append({
             "value": num(r["value_num"]), "unit": r["unit"], "hospital": r["hospital"], "source": r["source"],
             "date": fmt_date(r["observed_at"]), "ref_low": num(r["ref_low"]), "ref_high": num(r["ref_high"]),
             "pct": num(r["percentile"]) if r["percentile"] is not None else None,
         })
+        sources.add(r["hospital"])
     enc = {}
     for r in results.get("encounters", []):
         e = enc.setdefault((r["hospital"], r["encounter_id"]), {
@@ -72,6 +75,7 @@ def build(patient, links, results: dict, requested: list) -> Facts:
             "description": r["description"], "dx": []})
         if r["icd10"]:
             e["dx"].append({"icd10": r["icd10"], "description": r["dx_description"], "status": r["dx_status"]})
+        sources.add(r["hospital"])
     f.encounters = sorted(enc.values(), key=lambda e: e["_d"], reverse=True)
     if "risk_inputs" in results:
         meds = [{"name": r["a"], "class": r["b"], "source": r["source"]} for r in results["risk_inputs"] if r["kind"] == "medication"]
@@ -81,6 +85,9 @@ def build(patient, links, results: dict, requested: list) -> Facts:
                   "social_source": s["source"] if s else None, "meds": meds,
                   "bp_tx": any((m["class"] or "") == "antihypertensive" for m in meds),
                   "statin": any((m["class"] or "") == "statin" for m in meds)}
+        for r in results["risk_inputs"]:
+            sources.add(r["hospital"])
+    f.sources = sorted(sources)
     derive(f)
     return f
 

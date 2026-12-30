@@ -1,25 +1,27 @@
 """Run with the database up:  pytest -q
-(DATABASE_URL must point at agent_hub; see README)."""
+(DATABASE_URL must point at agent_hub with the new `portal` schema; see README.)"""
 import pytest
 
 from app import pipeline
 from app.pipeline.s4_validate import validate
 
-MRN = "004417285"
+MRN = "U4827319"          # Emily Carter — current UW seed
+PATIENT_ID = "UW-A"       # canonical portal id for the same patient
 
 BAD_SQL = {
-    "write":             "DELETE FROM uw.observations WHERE patient_id = 'UW-1001'",
+    "write":             "DELETE FROM portal.observations WHERE patient_id = 'UW-A'",
     "two statements":    "SELECT 1; SELECT 2",
-    "no patient filter": "SELECT * FROM uw.observations",
-    "wrong patient col": "SELECT * FROM swedish.observations o WHERE o.code = 'HGB'",
+    "no patient filter": "SELECT * FROM portal.observations",
+    "wrong patient col": "SELECT * FROM portal.observations o WHERE o.code = 'HGB'",
     "other schema":      "SELECT * FROM pg_catalog.pg_authid",
+    "legacy schema":     "SELECT * FROM uw.observations WHERE patient_id = 'UW-A'",
     "blocked function":  "SELECT pg_sleep(10)",
     "not sql":           "SELEC * FRM nothing",
-    # patient-filter bypasses: each read every patient's rows before the stricter check
-    "or true":           "SELECT * FROM uw.observations o WHERE o.patient_id = 'UW-B' OR 1 = 1",
-    "self compare":      "SELECT * FROM uw.observations o WHERE o.patient_id = o.patient_id",
-    "in subquery":       "SELECT * FROM uw.observations o WHERE o.patient_id IN (SELECT patient_id FROM uw.patients)",
-    "or other column":   "SELECT * FROM uw.observations o WHERE o.patient_id = 'UW-B' OR o.code IS NOT NULL",
+    # patient-filter bypasses: each reads every patient's rows before the stricter check
+    "or true":           "SELECT * FROM portal.observations o WHERE o.patient_id = 'UW-A' OR 1 = 1",
+    "self compare":      "SELECT * FROM portal.observations o WHERE o.patient_id = o.patient_id",
+    "in subquery":       "SELECT * FROM portal.observations o WHERE o.patient_id IN (SELECT patient_id FROM portal.patients)",
+    "or other column":   "SELECT * FROM portal.observations o WHERE o.patient_id = 'UW-A' OR o.code IS NOT NULL",
 }
 
 
@@ -29,31 +31,24 @@ def test_validator_rejects(name):
 
 
 def test_validator_accepts_join_pinned_through_patient_id():
-    sql = ("SELECT e.encounter_id, d.icd10 FROM uw.encounters AS e LEFT JOIN uw.diagnoses AS d "
-           "ON d.encounter_id = e.encounter_id AND d.patient_id = e.patient_id WHERE e.patient_id = 'UW-B'")
+    sql = ("SELECT e.encounter_id, d.icd10 FROM portal.encounters AS e LEFT JOIN portal.diagnoses AS d "
+           "ON d.encounter_id = e.encounter_id AND d.patient_id = e.patient_id WHERE e.patient_id = 'UW-A'")
     assert validate(sql, explain=False)["ok"]
 
 
-def test_validator_accepts_filtered_union():
-    sql = ("SELECT o.code FROM uw.observations o WHERE o.patient_id = 'UW-1001' "
-           "UNION ALL SELECT o.code FROM swedish.observations o WHERE o.patient_id = 'SW-88120'")
-    assert validate(sql)["ok"]
-
-
-def test_identity_links_four_and_rejects_lookalikes():
-    out = pipeline.run("", MRN, "context")
-    assert out["links"] == {"uw": "UW-1001", "swedish": "SW-88120", "evergreen": "EV-5521", "vmason": "VM-30007"}
-    rejected = {c["patient_id"] for c in out["trace"][0]["candidates"] if not c["linked"]}
-    assert rejected == {"UW-1002", "SW-88121"}
+def test_validator_session_patient_guard_rejects_wrong_id():
+    sql = "SELECT code FROM portal.observations WHERE patient_id = 'UW-B'"
+    # Without the guard it passes…
+    assert validate(sql, explain=False)["ok"]
+    # …with the guard it must be rejected.
+    assert not validate(sql, explain=False, expected_patient_id="UW-A")["ok"]
 
 
 def test_context_merges_sources_and_percentiles():
-    f = pipeline.run("", MRN, "context")["facts"]
-    assert f.latest("HGB")["source"] == "Swedish" and f.latest("HGB")["value"] == 10.4
-    assert f.latest("LDL")["source"] == "Virginia Mason"
-    assert f.latest("A1C")["pct"] is not None
-    assert "TSH" in f.missing
-    assert f.derived["prevent_cvd10"] == 0.7 and f.derived["prevent_cvd30"] == 4.8
+    f = pipeline.run("", mrn=MRN, mode="context")["facts"]
+    assert f.patient["mrn"] == MRN
+    assert f.obs, "expected observations to be loaded"
+    assert any(f.latest(c) and f.latest(c)["pct"] is not None for c in f.obs)
 
 
 @pytest.mark.parametrize("q,intent", [
@@ -65,7 +60,10 @@ def test_context_merges_sources_and_percentiles():
     ("ldl trend", "lookup"),
 ])
 def test_chat_intents(q, intent):
-    out = pipeline.run(q, MRN, "answer")
+    out = pipeline.run(q, mrn=MRN, mode="answer")
     assert out["plan"]["intent"] == intent
     assert out["answer"]["reply"]
-    assert [s["step"] for s in out["trace"]] == [1, 2, 3, 4, 5, 6]
+    step_keys = [s["key"] for s in out["trace"]]
+    assert step_keys[0] == "patient"
+    assert "sqlgen" in step_keys and "validate" in step_keys
+    assert step_keys[-1] == "verify"

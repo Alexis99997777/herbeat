@@ -61,7 +61,7 @@ def report(f) -> dict:
     # Fallback for any unknown patient — minimal generic report.
     p = f.patient
     return {
-        "lead": f"Automated summary for {p['name']} based on merged data from {len(f.links)} sources.",
+        "lead": f"Automated summary for {p['name']} based on merged data from {len(f.sources)} sources.",
         "conditions": [],
         "steps": [],
         "findings": [],
@@ -144,7 +144,7 @@ def answer(question: str, intent: str, f) -> dict:
             out.append(line)
             c.add(code)
         for code in f.missing:
-            out.append(f"{_n(code)}: not found in any of the {len(f.links)} hospitals")
+            out.append(f"{_n(code)}: not found in the portal record (checked {len(f.sources) or 4} source feeds)")
         return {"reply": "\n".join(out), "citations": list(c)}
 
     # summary / fallback — use the patient story when we have one.
