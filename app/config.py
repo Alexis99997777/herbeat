@@ -42,6 +42,15 @@ AGENTIC_VERIFIER_RETRIES = int(os.getenv("AGENTIC_VERIFIER_RETRIES", "1"))
 # Safety limits for generated SQL.
 STATEMENT_TIMEOUT_MS = int(os.getenv("STATEMENT_TIMEOUT_MS", "5000"))
 
+# External MCP servers the agentic loop can consume tools from. JSON list of
+# {name, transport, command, args, env} — transport is "stdio" (command+args)
+# or "http" (url). Empty default; add via env var when you want to surface
+# external tools (drug interactions, imaging AI, UpToDate, etc.) to the agent.
+# Example:
+#   EXTERNAL_MCP_SERVERS='[{"name":"drugs","transport":"stdio","command":"python","args":["-m","mycompany.drug_mcp"]}]'
+import json as _json
+EXTERNAL_MCP_SERVERS = _json.loads(os.getenv("EXTERNAL_MCP_SERVERS", "[]"))
+
 # Memory backend: "in_memory" (default, process-local dict) or "postgres"
 # (persists to agent_mem schema via MEMORY_DATABASE_URL — see db/sql/agent_memory.sql).
 # A failed Postgres init logs a warning and falls back to in-memory so dev still boots.

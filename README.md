@@ -7,6 +7,12 @@ three-lane router sends each question down the shallowest path that will
 answer it, while a tiered memory layer and a hybrid retrieval index keep
 follow-ups cheap.
 
+Herbeat also speaks **MCP (Model Context Protocol)** in both directions:
+other systems can call Herbeat's tools (`run_sql`, `search_reports`, …) by
+treating us as an MCP server, and the agentic lane can consume tools from
+external MCP servers (drug databases, imaging AI, UpToDate, …) by treating
+us as an MCP client. See [MCP](#mcp) below.
+
 All patient data is synthetic. The reference population used for percentiles
 is also synthetic.
 

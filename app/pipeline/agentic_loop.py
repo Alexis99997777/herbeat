@@ -145,11 +145,21 @@ def _build_and_run(question: str, patient_id: str, history: list[dict], route_hi
 
     # -------- Nodes ---------------------------------------------------------
 
+    # Merge internal + external MCP tool schemas once per run. External tools
+    # are namespaced (server__tool) so there's no collision risk.
+    try:
+        from ..mcp import client as mcp_client
+        external_tools = mcp_client.external_tool_schemas()
+    except Exception as e:  # noqa: BLE001  — MCP optional at runtime
+        log.debug("mcp client unavailable: %s", e)
+        external_tools = []
+    merged_tool_schemas = list(tools_mod.TOOL_SCHEMAS) + external_tools
+
     def agent_node(state) -> dict:
         resp = client.chat.completions.create(
             model=config.ANTHROPIC_MODEL,
             max_tokens=config.ANTHROPIC_MAX_TOKENS,
-            tools=tools_mod.TOOL_SCHEMAS,
+            tools=merged_tool_schemas,
             messages=state["messages"],
         )
         msg = resp.choices[0].message
@@ -200,7 +210,14 @@ def _build_and_run(question: str, patient_id: str, history: list[dict], route_hi
                 args = json.loads(tc["function"].get("arguments") or "{}")
             except json.JSONDecodeError:
                 args = {}
-            result, trace = tools_mod.handle(name, args, state.get("ctx") or {})
+            # Namespaced names (server__tool) belong to external MCP servers;
+            # everything else is an internal Python handler.
+            if external_tools and mcp_client.is_external(name):
+                result = mcp_client.call_external(name, args)
+                trace = {"tool": name, "args": tools_mod._preview_args(args),
+                         "result_preview": {"external": True, "size": len(str(result))}}
+            else:
+                result, trace = tools_mod.handle(name, args, state.get("ctx") or {})
             tool_result_msgs.append({
                 "role": "tool",
                 "tool_call_id": tc["id"],
