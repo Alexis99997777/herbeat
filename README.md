@@ -213,6 +213,30 @@ the agentic loop sees only the three internal tools — nothing to configure.
 
 ---
 
+## Guideline library
+
+General medical knowledge, separate from the patient data: 9 published guidelines and statements (AHA, ACC/AHA, CDC, USPSTF,
+FDA, MHRA) on postpartum cardiovascular risk, hypertension in pregnancy, contraception, depression screening and medicine
+safety. It needs no database. **The API and the agent do not use it yet.**
+
+```bash
+python -m app.rag fetch                         # download the guidelines from their publishers into data/guidelines
+python -m app.rag search "Is losartan safe while nursing?"      # the first search also fetches the models, ~150 MB
+python -m app.rag report patient.json           # cited report from a free local model (Ollama, qwen3.5:4b)
+pytest -q tests/test_rag.py
+```
+
+- `app/rag/sources.json`: every source with version, URL and terms of use, and the ones we may not index, with the reason.
+  The repo is public and some texts need permission to redistribute, so **do not commit `data/`**.
+- `corpus.py` cuts by section, table row or recommendation; `retrieve.py` is BM25 + vectors + reranker.
+- `citations.py` withholds a finding whose quote is not in the cited passage, or whose numbers are in neither the passage nor the record.
+- `patient.json` has the fields of `app/rag/patient.py`, e.g.
+  `{"age": 36, "weeks_postpartum": 20, "pregnancies": [{"preeclampsia": true}], "sbp": 118, "dbp": 74}`.
+- The 2019 ACC/AHA lipid thresholds are superseded by the 2026 dyslipidemia guideline, which we do not have.
+- A guideline you hold with permission: `python -m app.rag add ID FILE --version ... --url ... --permission "who, when"`.
+
+---
+
 ## Database
 
 ```

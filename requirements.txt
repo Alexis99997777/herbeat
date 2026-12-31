@@ -12,3 +12,5 @@ sentence-transformers>=3.0
 pgvector>=0.3
 mcp>=1.0
 pypdf>=5.0
+fastembed>=0.7        # guideline library (app/rag)
+numpy>=2.0
