@@ -278,6 +278,24 @@ uvicorn app.main:app --reload --port 8000
 python -m app.mcp.server
 ```
 
+### Loading the 100 made-up patients and the reports
+
+`db/setup.sh` already loads the made-up patients (`db/sql/synthetic_*.sql`). The report PDFs are not in the repo:
+put them in `data/report_sheets/<MRN>/` first. Then, as the database owner:
+
+```bash
+export LOAD_DATABASE_URL="postgresql://postgres:postgres@localhost:5432/agent_hub"
+export MEMORY_DATABASE_URL="$LOAD_DATABASE_URL"        # agent_writer may not read portal.reports
+python -m app.load_data data/report_sheets app/static/reports   # one unit per test, no copies; PDF text -> portal.reports
+python -m app.retrieval.ingest                                  # portal.reports -> chunks + vectors
+```
+
+Hospitals that contradict each other and results without a usable unit are listed in `portal.needs_review`.
+Retrieval on these patients: `python -m benchmarks.eval_retrieval --compare --golden benchmarks/retrieval_golden_patients.jsonl`
+(written by `python -m benchmarks.make_patient_golden`).
+
+On Windows without Docker, `start_local.ps1` starts the database in `data\pg` and the page on port 8011.
+
 ### Tests
 
 ```bash

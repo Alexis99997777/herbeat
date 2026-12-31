@@ -11,3 +11,4 @@ langgraph>=0.2
 sentence-transformers>=3.0
 pgvector>=0.3
 mcp>=1.0
+pypdf>=5.0
