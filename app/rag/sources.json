@@ -1,0 +1,106 @@
+{
+  "checked_on": "2026-12-22",
+  "indexed": [
+    {
+      "id": "aha-2024-postpartum",
+      "short": "AHA 2024 (postpartum CVD risk after APOs)",
+      "title": "Opportunities in the Postpartum Period to Reduce Cardiovascular Disease Risk After Adverse Pregnancy Outcomes: A Scientific Statement From the American Heart Association",
+      "issuer": "AHA", "type": "scientific statement", "version": "Circulation 2024;149(7):e330-e346", "published": "2024-02-13",
+      "doi": "10.1161/CIR.0000000000001212", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11185178/",
+      "fetch": {"kind": "pmc", "pmcid": "11185178"},
+      "terms": "PMC author manuscript, available for text mining; redistribution needs AHA permission, so the text stays in data/ (git-ignored)."
+    },
+    {
+      "id": "aha-2022-hdp",
+      "short": "AHA 2022 (hypertension in pregnancy)",
+      "title": "Hypertension in Pregnancy: Diagnosis, Blood Pressure Goals, and Pharmacotherapy: A Scientific Statement From the American Heart Association",
+      "issuer": "AHA", "type": "scientific statement", "version": "Hypertension 2022;79(2):e21-e41", "published": "2021-12-15",
+      "doi": "10.1161/HYP.0000000000000208", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9031058/",
+      "fetch": {"kind": "pmc", "pmcid": "9031058"},
+      "terms": "PMC author manuscript, available for text mining."
+    },
+    {
+      "id": "aha-2023-prepregnancy",
+      "short": "AHA 2023 (pre-pregnancy cardiovascular health)",
+      "title": "Optimizing Prepregnancy Cardiovascular Health to Improve Outcomes in Pregnant and Postpartum Individuals and Offspring: A Scientific Statement From the American Heart Association",
+      "issuer": "AHA", "type": "scientific statement", "version": "Circulation 2023;147(7):e76-e91", "published": "2023-02-14",
+      "doi": "10.1161/CIR.0000000000001124", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10080475/",
+      "fetch": {"kind": "pmc", "pmcid": "10080475"},
+      "terms": "PMC author manuscript, available for text mining."
+    },
+    {
+      "id": "acc-aha-2019-prevention",
+      "short": "ACC/AHA 2019 (primary prevention)",
+      "title": "2019 ACC/AHA Guideline on the Primary Prevention of Cardiovascular Disease: Executive Summary",
+      "issuer": "ACC/AHA", "type": "guideline", "version": "Circulation 2019;140(11):e563-e595", "published": "2019-09-10",
+      "doi": "10.1161/CIR.0000000000000677", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8351755/",
+      "fetch": {"kind": "pmc", "pmcid": "8351755"},
+      "terms": "PMC author manuscript; redistribution needs AHA permission, so the text stays in data/ (git-ignored).",
+      "caution": "Its lipid thresholds and risk bands (5% / 7.5% / 20%, Pooled Cohort Equations) are superseded by the 2026 ACC/AHA dyslipidemia guideline (3% / 5% / 10%, PREVENT). Used here only for the risk-enhancer list."
+    },
+    {
+      "id": "cdc-2024-usmec-chc",
+      "short": "US MEC 2024 (combined hormonal contraception)",
+      "title": "U.S. Medical Eligibility Criteria for Contraceptive Use, 2024: Appendix D, Classifications for Combined Hormonal Contraceptives",
+      "issuer": "CDC", "type": "guideline", "version": "MMWR Recomm Rep 2024;73(RR-4), Appendix D", "published": "2024-08-08",
+      "doi": "10.15585/mmwr.rr7304a1", "url": "https://www.cdc.gov/contraception/hcp/usmec/combined-hormonal-contraceptives.html",
+      "fetch": {"kind": "html", "start": "Classifications for Combined Hormonal Contraceptives", "stop": ["References"], "condition_table": true},
+      "terms": "Public domain (MMWR)."
+    },
+    {
+      "id": "uspstf-2021-aspirin",
+      "short": "USPSTF 2021 (aspirin, preeclampsia)",
+      "title": "Aspirin Use to Prevent Preeclampsia and Related Morbidity and Mortality: Preventive Medication",
+      "issuer": "USPSTF", "type": "recommendation statement", "version": "Final recommendation, 2021-09-28", "published": "2021-09-28",
+      "doi": "10.1001/jama.2021.14781",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/low-dose-aspirin-use-for-the-prevention-of-morbidity-and-mortality-from-preeclampsia-preventive-medication",
+      "fetch": {"kind": "html", "start": "Recommendation Summary", "stop": ["Members of the US Preventive Services Task Force", "References"]},
+      "terms": "AHRQ permits unmodified reproduction with citation; not for sale or profit-making ventures without written permission."
+    },
+    {
+      "id": "uspstf-2023-depression",
+      "short": "USPSTF 2023 (depression screening)",
+      "title": "Depression and Suicide Risk in Adults: Screening",
+      "issuer": "USPSTF", "type": "recommendation statement", "version": "Final recommendation, 2023-06-20", "published": "2023-06-20",
+      "doi": "10.1001/jama.2023.9297",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/screening-depression-suicide-risk-adults",
+      "fetch": {"kind": "html", "start": "Recommendation Summary", "stop": ["Members of the US Preventive Services Task Force", "References"]},
+      "terms": "AHRQ permits unmodified reproduction with citation; not for sale or profit-making ventures without written permission."
+    },
+    {
+      "id": "fda-2021-statins",
+      "short": "FDA 2021 (statins, pregnancy and breastfeeding)",
+      "title": "FDA requests removal of strongest warning against using cholesterol-lowering statins during pregnancy; still advises most pregnant patients should stop taking statins",
+      "issuer": "FDA", "type": "drug safety communication", "version": "Drug Safety Communication, 2021-07-20", "published": "2021-07-20",
+      "url": "https://www.fda.gov/drugs/drug-safety-and-availability/fda-requests-removal-strongest-warning-against-using-cholesterol-lowering-statins-during-pregnancy",
+      "fetch": {"kind": "html", "start": "What safety information is FDA announcing", "stop": ["References", "Related Information"]},
+      "terms": "Public domain (FDA)."
+    },
+    {
+      "id": "mhra-2007-acei-arb",
+      "short": "MHRA 2007 (ACE inhibitors and ARBs in pregnancy)",
+      "title": "ACE inhibitors and angiotensin II receptor antagonists: not for use in pregnancy",
+      "issuer": "MHRA", "type": "drug safety update", "version": "Drug Safety Update Dec 2007; Vol 1 Issue 5: 8", "published": "2007-12-01",
+      "url": "https://www.gov.uk/drug-safety-update/ace-inhibitors-and-angiotensin-ii-receptor-antagonists-not-for-use-in-pregnancy",
+      "fetch": {"kind": "html", "start": "ACE inhibitors and angiotensin II receptor antagonists: not for use in pregnancy", "stop": ["Is this page useful?", "Help us improve GOV.UK"]},
+      "terms": "Open Government Licence v3.0."
+    }
+  ],
+  "not_indexed": [
+    {"id": "ada-2027-soc", "title": "ADA Standards of Care in Diabetes—2027 (Sections 2 and 15)", "doi": "10.2337/dc27-S015", "supersedes": "ADA Standards of Care 2026 (the edition the requirements workbook cites)",
+     "why": "Licence forbids text or data mining and machine learning without prior written permission (permissions@diabetes.org)."},
+    {"id": "acc-aha-2025-bp", "title": "2025 AHA/ACC High Blood Pressure Guideline", "doi": "10.1161/CIR.0000000000001356",
+     "why": "Publisher site refuses automated access; no text-mining copy found in PMC."},
+    {"id": "acc-aha-2026-dyslipidemia", "title": "2026 ACC/AHA Dyslipidemia Guideline",
+     "why": "Publisher site refuses automated access; no text-mining copy found in PMC."},
+    {"id": "aha-2023-prevent", "title": "PREVENT equations (Khan et al., Circulation 2024)", "why": "No text-mining copy found in PMC."},
+    {"id": "nice-ng133", "title": "NICE NG133 Hypertension in pregnancy (updated 2023-04-17)", "url": "https://www.nice.org.uk/guidance/ng133",
+     "why": "NICE requires a licence for any AI use of its content."},
+    {"id": "acog-co736", "title": "ACOG Committee Opinion 736, Optimizing Postpartum Care (2018, reaffirmed 2025)", "url": "https://www.acog.org/clinical/clinical-guidance/committee-opinion/articles/2018/05/optimizing-postpartum-care",
+     "why": "Only the abstract is on the open page; full text is on the journal site under ACOG's terms."},
+    {"id": "acog-co767", "title": "ACOG Committee Opinion 767, Emergent Therapy for Severe Hypertension (2019)",
+     "why": "WITHDRAWN: acog.org now serves 'Withdrawn Document' at its address. Do not cite. ACOG names no successor there; the 2025 AHA/ACC guideline covers the same 30-60 minute rule."},
+    {"id": "nasem-2026-appendix-b", "title": "National Academies 2026, Protecting Maternal Heart Health, Appendix B", "doi": "10.17226/29425", "url": "https://www.nationalacademies.org/read/29425/chapter/11",
+     "why": "Terms forbid text and data mining and AI use. Read by hand as a map of which guidelines exist, not indexed."}
+  ]
+}
