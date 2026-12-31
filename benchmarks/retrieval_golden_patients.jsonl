@@ -1,0 +1,267 @@
+{"query": "iron stores", "patient_id": "U-7J3CKAB", "relevant_report_ids": ["SYN-0001_EvergreenHealth_p03", "SYN-0001_UW_Medicine_p02"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-7J3CKAB", "relevant_report_ids": ["SYN-0001_EvergreenHealth_p03", "SYN-0001_UW_Medicine_p06"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-7J3CKAB", "relevant_report_ids": ["SYN-0001_EvergreenHealth_p04", "SYN-0001_UW_Medicine_p03"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-XSYHCN4", "relevant_report_ids": ["SYN-0002_EvergreenHealth_p04", "SYN-0002_UW_Medicine_p02", "SYN-0002_UW_Medicine_p03", "SYN-0002_UW_Medicine_p07"], "notes": ""}
+{"query": "current medications", "patient_id": "U-XSYHCN4", "relevant_report_ids": ["SYN-0002_UW_Medicine_p08"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-R59NT8N", "relevant_report_ids": ["SYN-0003_UW_Medicine_p02", "SYN-0003_Virginia_Mason_p06"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-R59NT8N", "relevant_report_ids": ["SYN-0003_EvergreenHealth_p03", "SYN-0003_UW_Medicine_p06", "SYN-0003_Virginia_Mason_p05"], "notes": ""}
+{"query": "diabetes in pregnancy", "patient_id": "U-R59NT8N", "relevant_report_ids": ["SYN-0003_EvergreenHealth_p02", "SYN-0003_UW_Medicine_p01", "SYN-0003_Virginia_Mason_p01"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-WKAWMU6", "relevant_report_ids": ["SYN-0004_EvergreenHealth_p02", "SYN-0004_EvergreenHealth_p04", "SYN-0004_UW_Medicine_p02", "SYN-0004_UW_Medicine_p05", "SYN-0004_Virginia_Mason_p02", "SYN-0004_Virginia_Mason_p04"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-WKAWMU6", "relevant_report_ids": ["SYN-0004_EvergreenHealth_p03", "SYN-0004_UW_Medicine_p06", "SYN-0004_Virginia_Mason_p03"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-WKAWMU6", "relevant_report_ids": ["SYN-0004_EvergreenHealth_p04", "SYN-0004_Virginia_Mason_p04"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-FYQ4ESZ", "relevant_report_ids": ["SYN-0005_EvergreenHealth_p02", "SYN-0005_UW_Medicine_p03", "SYN-0005_UW_Medicine_p06"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-FYQ4ESZ", "relevant_report_ids": ["SYN-0005_Swedish_p06", "SYN-0005_UW_Medicine_p03"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-FYQ4ESZ", "relevant_report_ids": ["SYN-0005_Swedish_p01", "SYN-0005_UW_Medicine_p04"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-W6ZZ6DE", "relevant_report_ids": ["SYN-0006_Swedish_p03", "SYN-0006_UW_Medicine_p02", "SYN-0006_UW_Medicine_p03", "SYN-0006_UW_Medicine_p07"], "notes": ""}
+{"query": "current medications", "patient_id": "U-W6ZZ6DE", "relevant_report_ids": ["SYN-0006_UW_Medicine_p08", "SYN-0006_Virginia_Mason_p03"], "notes": ""}
+{"query": "high blood pressure in pregnancy", "patient_id": "U-W6ZZ6DE", "relevant_report_ids": ["SYN-0006_UW_Medicine_p01", "SYN-0006_UW_Medicine_p06"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-8QU7KEX", "relevant_report_ids": ["SYN-0007_EvergreenHealth_p02"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-8QU7KEX", "relevant_report_ids": ["SYN-0007_EvergreenHealth_p06", "SYN-0007_Swedish_p03", "SYN-0007_UW_Medicine_p03", "SYN-0007_Virginia_Mason_p03"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-8AE33BP", "relevant_report_ids": ["SYN-0008_EvergreenHealth_p02", "SYN-0008_EvergreenHealth_p04", "SYN-0008_Swedish_p02", "SYN-0008_Swedish_p05", "SYN-0008_UW_Medicine_p02", "SYN-0008_UW_Medicine_p04", "SYN-0008_Virginia_Mason_p02"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-8AE33BP", "relevant_report_ids": ["SYN-0008_EvergreenHealth_p03", "SYN-0008_Swedish_p06", "SYN-0008_UW_Medicine_p03", "SYN-0008_Virginia_Mason_p03"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-8AE33BP", "relevant_report_ids": ["SYN-0008_EvergreenHealth_p04", "SYN-0008_UW_Medicine_p04"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-W4X7EW9", "relevant_report_ids": ["SYN-0009_Swedish_p02", "SYN-0009_UW_Medicine_p03", "SYN-0009_UW_Medicine_p05", "SYN-0009_Virginia_Mason_p04"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-W4X7EW9", "relevant_report_ids": ["SYN-0009_UW_Medicine_p03", "SYN-0009_Virginia_Mason_p04"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-W4X7EW9", "relevant_report_ids": ["SYN-0009_Swedish_p03", "SYN-0009_Virginia_Mason_p01"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-Q9JHWSD", "relevant_report_ids": ["SYN-0010_UW_Medicine_p02", "SYN-0010_UW_Medicine_p03", "SYN-0010_UW_Medicine_p05"], "notes": ""}
+{"query": "current medications", "patient_id": "U-Q9JHWSD", "relevant_report_ids": ["SYN-0010_UW_Medicine_p06", "SYN-0010_Virginia_Mason_p05"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-M2CAKE7", "relevant_report_ids": ["SYN-0011_EvergreenHealth_p07", "SYN-0011_UW_Medicine_p02"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-M2CAKE7", "relevant_report_ids": ["SYN-0011_EvergreenHealth_p06", "SYN-0011_UW_Medicine_p06"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-YYPBRBF", "relevant_report_ids": ["SYN-0012_EvergreenHealth_p02", "SYN-0012_EvergreenHealth_p05", "SYN-0012_EvergreenHealth_p07", "SYN-0012_EvergreenHealth_p09", "SYN-0012_UW_Medicine_p03"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-YYPBRBF", "relevant_report_ids": ["SYN-0012_EvergreenHealth_p10", "SYN-0012_UW_Medicine_p02"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-YYPBRBF", "relevant_report_ids": ["SYN-0012_UW_Medicine_p03"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-A29NT52", "relevant_report_ids": ["SYN-0013_Swedish_p03", "SYN-0013_UW_Medicine_p02"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-A29NT52", "relevant_report_ids": ["SYN-0013_Swedish_p03", "SYN-0013_UW_Medicine_p04"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-A29NT52", "relevant_report_ids": ["SYN-0013_EvergreenHealth_p01", "SYN-0013_Swedish_p04"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-4R3Q45Q", "relevant_report_ids": ["SYN-0014_Swedish_p04", "SYN-0014_UW_Medicine_p02", "SYN-0014_UW_Medicine_p04", "SYN-0014_Virginia_Mason_p02"], "notes": ""}
+{"query": "current medications", "patient_id": "U-4R3Q45Q", "relevant_report_ids": ["SYN-0014_UW_Medicine_p03", "SYN-0014_Virginia_Mason_p06"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-MQUQ788", "relevant_report_ids": ["SYN-0015_Swedish_p08", "SYN-0015_UW_Medicine_p02"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-MQUQ788", "relevant_report_ids": ["SYN-0015_EvergreenHealth_p02", "SYN-0015_Swedish_p07", "SYN-0015_UW_Medicine_p05"], "notes": ""}
+{"query": "diabetes in pregnancy", "patient_id": "U-MQUQ788", "relevant_report_ids": ["SYN-0015_Swedish_p03", "SYN-0015_UW_Medicine_p01", "SYN-0015_UW_Medicine_p04"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-WN5ERUF", "relevant_report_ids": ["SYN-0016_EvergreenHealth_p02", "SYN-0016_EvergreenHealth_p04", "SYN-0016_EvergreenHealth_p06", "SYN-0016_Swedish_p02", "SYN-0016_Swedish_p04", "SYN-0016_UW_Medicine_p02"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-WN5ERUF", "relevant_report_ids": ["SYN-0016_EvergreenHealth_p05", "SYN-0016_Swedish_p03", "SYN-0016_UW_Medicine_p04"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-WN5ERUF", "relevant_report_ids": ["SYN-0016_EvergreenHealth_p06", "SYN-0016_Swedish_p04"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-9K3SA93", "relevant_report_ids": ["SYN-0017_Virginia_Mason_p03", "SYN-0017_Virginia_Mason_p05"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-9K3SA93", "relevant_report_ids": ["SYN-0017_Swedish_p03", "SYN-0017_Virginia_Mason_p03"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-9K3SA93", "relevant_report_ids": ["SYN-0017_EvergreenHealth_p01", "SYN-0017_Virginia_Mason_p06"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-K5S3MFU", "relevant_report_ids": ["SYN-0018_Swedish_p06", "SYN-0018_Virginia_Mason_p02", "SYN-0018_Virginia_Mason_p05"], "notes": ""}
+{"query": "current medications", "patient_id": "U-K5S3MFU", "relevant_report_ids": ["SYN-0018_Swedish_p05", "SYN-0018_Virginia_Mason_p06"], "notes": ""}
+{"query": "high blood pressure in pregnancy", "patient_id": "U-K5S3MFU", "relevant_report_ids": ["SYN-0018_Virginia_Mason_p01", "SYN-0018_Virginia_Mason_p04"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-W2DWJAV", "relevant_report_ids": ["SYN-0019_Virginia_Mason_p02"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-W2DWJAV", "relevant_report_ids": ["SYN-0019_EvergreenHealth_p05", "SYN-0019_Swedish_p02", "SYN-0019_UW_Medicine_p03", "SYN-0019_Virginia_Mason_p05"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-8ZUE6DW", "relevant_report_ids": ["SYN-0020_Swedish_p02", "SYN-0020_Swedish_p04", "SYN-0020_Swedish_p06", "SYN-0020_Swedish_p08", "SYN-0020_UW_Medicine_p02", "SYN-0020_UW_Medicine_p05"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-8ZUE6DW", "relevant_report_ids": ["SYN-0020_Swedish_p07", "SYN-0020_UW_Medicine_p04"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-8ZUE6DW", "relevant_report_ids": ["SYN-0020_Swedish_p08", "SYN-0020_UW_Medicine_p05"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-EKMD6PT", "relevant_report_ids": ["SYN-0021_UW_Medicine_p03", "SYN-0021_UW_Medicine_p05", "SYN-0021_Virginia_Mason_p06"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-EKMD6PT", "relevant_report_ids": ["SYN-0021_UW_Medicine_p03", "SYN-0021_Virginia_Mason_p06"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-EKMD6PT", "relevant_report_ids": ["SYN-0021_UW_Medicine_p06", "SYN-0021_Virginia_Mason_p01"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-JZGEXY5", "relevant_report_ids": ["SYN-0022_Swedish_p04", "SYN-0022_UW_Medicine_p02", "SYN-0022_UW_Medicine_p03", "SYN-0022_UW_Medicine_p07"], "notes": ""}
+{"query": "current medications", "patient_id": "U-JZGEXY5", "relevant_report_ids": ["SYN-0022_UW_Medicine_p08"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-BX79A96", "relevant_report_ids": ["SYN-0023_Swedish_p04", "SYN-0023_UW_Medicine_p02"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-BX79A96", "relevant_report_ids": ["SYN-0023_EvergreenHealth_p03", "SYN-0023_Swedish_p03", "SYN-0023_UW_Medicine_p08"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-HRN6MXQ", "relevant_report_ids": ["SYN-0024_EvergreenHealth_p03", "SYN-0024_UW_Medicine_p02", "SYN-0024_UW_Medicine_p04", "SYN-0024_Virginia_Mason_p02", "SYN-0024_Virginia_Mason_p05"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-HRN6MXQ", "relevant_report_ids": ["SYN-0024_EvergreenHealth_p02", "SYN-0024_UW_Medicine_p03", "SYN-0024_Virginia_Mason_p06"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-HRN6MXQ", "relevant_report_ids": ["SYN-0024_EvergreenHealth_p03", "SYN-0024_UW_Medicine_p04", "SYN-0024_Virginia_Mason_p07"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-398FE8Z", "relevant_report_ids": ["SYN-0025_Swedish_p04", "SYN-0025_UW_Medicine_p03", "SYN-0025_UW_Medicine_p05"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-398FE8Z", "relevant_report_ids": ["SYN-0025_UW_Medicine_p03"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-398FE8Z", "relevant_report_ids": ["SYN-0025_Swedish_p02", "SYN-0025_UW_Medicine_p06"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-2ABVB6A", "relevant_report_ids": ["SYN-0026_EvergreenHealth_p04", "SYN-0026_Swedish_p02", "SYN-0026_UW_Medicine_p02", "SYN-0026_UW_Medicine_p03"], "notes": ""}
+{"query": "current medications", "patient_id": "U-2ABVB6A", "relevant_report_ids": ["SYN-0026_Swedish_p05", "SYN-0026_UW_Medicine_p06"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-BPX3TYY", "relevant_report_ids": ["SYN-0027_EvergreenHealth_p02", "SYN-0027_Virginia_Mason_p04"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-BPX3TYY", "relevant_report_ids": ["SYN-0027_EvergreenHealth_p05", "SYN-0027_Swedish_p03", "SYN-0027_UW_Medicine_p03", "SYN-0027_Virginia_Mason_p03"], "notes": ""}
+{"query": "diabetes in pregnancy", "patient_id": "U-BPX3TYY", "relevant_report_ids": ["SYN-0027_EvergreenHealth_p01", "SYN-0027_EvergreenHealth_p04", "SYN-0027_Virginia_Mason_p01"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-U8N5A44", "relevant_report_ids": ["SYN-0028_EvergreenHealth_p02", "SYN-0028_Swedish_p02", "SYN-0028_Swedish_p04", "SYN-0028_UW_Medicine_p02", "SYN-0028_UW_Medicine_p05", "SYN-0028_Virginia_Mason_p02", "SYN-0028_Virginia_Mason_p04", "SYN-0028_Virginia_Mason_p06"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-U8N5A44", "relevant_report_ids": ["SYN-0028_EvergreenHealth_p03", "SYN-0028_Swedish_p03", "SYN-0028_UW_Medicine_p06", "SYN-0028_Virginia_Mason_p05"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-U8N5A44", "relevant_report_ids": ["SYN-0028_Swedish_p04", "SYN-0028_Virginia_Mason_p06"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-9X7WNBU", "relevant_report_ids": ["SYN-0029_EvergreenHealth_p03", "SYN-0029_EvergreenHealth_p05", "SYN-0029_Swedish_p03"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-9X7WNBU", "relevant_report_ids": ["SYN-0029_EvergreenHealth_p03"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-9X7WNBU", "relevant_report_ids": ["SYN-0029_EvergreenHealth_p06", "SYN-0029_Virginia_Mason_p02"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-TT46GBW", "relevant_report_ids": ["SYN-0030_EvergreenHealth_p04", "SYN-0030_EvergreenHealth_p08", "SYN-0030_UW_Medicine_p02", "SYN-0030_UW_Medicine_p03", "SYN-0030_UW_Medicine_p05"], "notes": ""}
+{"query": "current medications", "patient_id": "U-TT46GBW", "relevant_report_ids": ["SYN-0030_EvergreenHealth_p07", "SYN-0030_UW_Medicine_p04"], "notes": ""}
+{"query": "high blood pressure in pregnancy", "patient_id": "U-TT46GBW", "relevant_report_ids": ["SYN-0030_EvergreenHealth_p03", "SYN-0030_UW_Medicine_p01"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-29XJK8Y", "relevant_report_ids": ["SYN-0031_UW_Medicine_p02", "SYN-0031_Virginia_Mason_p06"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-29XJK8Y", "relevant_report_ids": ["SYN-0031_UW_Medicine_p07", "SYN-0031_Virginia_Mason_p05"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-DMZTWKN", "relevant_report_ids": ["SYN-0032_UW_Medicine_p02", "SYN-0032_UW_Medicine_p05", "SYN-0032_UW_Medicine_p07", "SYN-0032_Virginia_Mason_p02", "SYN-0032_Virginia_Mason_p04"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-DMZTWKN", "relevant_report_ids": ["SYN-0032_UW_Medicine_p06", "SYN-0032_Virginia_Mason_p03"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-DMZTWKN", "relevant_report_ids": ["SYN-0032_UW_Medicine_p07", "SYN-0032_Virginia_Mason_p04"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-AWYKC69", "relevant_report_ids": ["SYN-0033_Swedish_p04", "SYN-0033_UW_Medicine_p03", "SYN-0033_UW_Medicine_p05"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-AWYKC69", "relevant_report_ids": ["SYN-0033_Swedish_p04", "SYN-0033_UW_Medicine_p03"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-AWYKC69", "relevant_report_ids": ["SYN-0033_EvergreenHealth_p01", "SYN-0033_Swedish_p01"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-BHJQNJX", "relevant_report_ids": ["SYN-0034_EvergreenHealth_p02", "SYN-0034_EvergreenHealth_p03", "SYN-0034_EvergreenHealth_p07", "SYN-0034_UW_Medicine_p04"], "notes": ""}
+{"query": "current medications", "patient_id": "U-BHJQNJX", "relevant_report_ids": ["SYN-0034_UW_Medicine_p05"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-5MEVEFS", "relevant_report_ids": ["SYN-0035_Swedish_p02", "SYN-0035_UW_Medicine_p04"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-5MEVEFS", "relevant_report_ids": ["SYN-0035_EvergreenHealth_p03", "SYN-0035_Swedish_p07", "SYN-0035_UW_Medicine_p03"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-J84DR5D", "relevant_report_ids": ["SYN-0036_EvergreenHealth_p03", "SYN-0036_Swedish_p02", "SYN-0036_Swedish_p04", "SYN-0036_UW_Medicine_p02", "SYN-0036_UW_Medicine_p05", "SYN-0036_UW_Medicine_p07"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-J84DR5D", "relevant_report_ids": ["SYN-0036_EvergreenHealth_p02", "SYN-0036_Swedish_p05", "SYN-0036_UW_Medicine_p06"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-J84DR5D", "relevant_report_ids": ["SYN-0036_EvergreenHealth_p03", "SYN-0036_UW_Medicine_p07"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-8EYJYAW", "relevant_report_ids": ["SYN-0037_EvergreenHealth_p03", "SYN-0037_Virginia_Mason_p02"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-8EYJYAW", "relevant_report_ids": ["SYN-0037_EvergreenHealth_p03"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-8EYJYAW", "relevant_report_ids": ["SYN-0037_Swedish_p02", "SYN-0037_Virginia_Mason_p03"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-BNNMGJY", "relevant_report_ids": ["SYN-0038_Swedish_p02", "SYN-0038_Virginia_Mason_p02"], "notes": ""}
+{"query": "current medications", "patient_id": "U-BNNMGJY", "relevant_report_ids": ["SYN-0038_EvergreenHealth_p03", "SYN-0038_Virginia_Mason_p05"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-S9GQQ4Z", "relevant_report_ids": ["SYN-0039_UW_Medicine_p02"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-S9GQQ4Z", "relevant_report_ids": ["SYN-0039_EvergreenHealth_p03", "SYN-0039_Swedish_p05", "SYN-0039_UW_Medicine_p04", "SYN-0039_Virginia_Mason_p03"], "notes": ""}
+{"query": "diabetes in pregnancy", "patient_id": "U-S9GQQ4Z", "relevant_report_ids": ["SYN-0039_EvergreenHealth_p01", "SYN-0039_UW_Medicine_p01", "SYN-0039_Virginia_Mason_p02"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-TPY4HYR", "relevant_report_ids": ["SYN-0040_EvergreenHealth_p02", "SYN-0040_EvergreenHealth_p04", "SYN-0040_EvergreenHealth_p06", "SYN-0040_UW_Medicine_p02", "SYN-0040_UW_Medicine_p05"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-TPY4HYR", "relevant_report_ids": ["SYN-0040_EvergreenHealth_p05", "SYN-0040_UW_Medicine_p04"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-TPY4HYR", "relevant_report_ids": ["SYN-0040_EvergreenHealth_p06", "SYN-0040_UW_Medicine_p05"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-V64DXVK", "relevant_report_ids": ["SYN-0041_UW_Medicine_p03", "SYN-0041_UW_Medicine_p05"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-V64DXVK", "relevant_report_ids": ["SYN-0041_UW_Medicine_p03", "SYN-0041_Virginia_Mason_p06"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-V64DXVK", "relevant_report_ids": ["SYN-0041_UW_Medicine_p06", "SYN-0041_Virginia_Mason_p01"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-ZTVGT7A", "relevant_report_ids": ["SYN-0042_EvergreenHealth_p02", "SYN-0042_EvergreenHealth_p03", "SYN-0042_UW_Medicine_p04", "SYN-0042_UW_Medicine_p06"], "notes": ""}
+{"query": "current medications", "patient_id": "U-ZTVGT7A", "relevant_report_ids": ["SYN-0042_EvergreenHealth_p06", "SYN-0042_UW_Medicine_p05"], "notes": ""}
+{"query": "high blood pressure in pregnancy", "patient_id": "U-ZTVGT7A", "relevant_report_ids": ["SYN-0042_EvergreenHealth_p01", "SYN-0042_UW_Medicine_p03"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-MC392UE", "relevant_report_ids": ["SYN-0043_UW_Medicine_p02", "SYN-0043_Virginia_Mason_p08"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-MC392UE", "relevant_report_ids": ["SYN-0043_EvergreenHealth_p02", "SYN-0043_UW_Medicine_p05", "SYN-0043_Virginia_Mason_p07"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-G6HBZMT", "relevant_report_ids": ["SYN-0044_EvergreenHealth_p02", "SYN-0044_Swedish_p02", "SYN-0044_Swedish_p04", "SYN-0044_UW_Medicine_p02", "SYN-0044_UW_Medicine_p04"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-G6HBZMT", "relevant_report_ids": ["SYN-0044_EvergreenHealth_p04", "SYN-0044_Swedish_p03", "SYN-0044_UW_Medicine_p05"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-G6HBZMT", "relevant_report_ids": ["SYN-0044_Swedish_p04"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-J53VN23", "relevant_report_ids": ["SYN-0045_EvergreenHealth_p03", "SYN-0045_Swedish_p02", "SYN-0045_UW_Medicine_p03", "SYN-0045_UW_Medicine_p06"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-J53VN23", "relevant_report_ids": ["SYN-0045_EvergreenHealth_p03", "SYN-0045_UW_Medicine_p03"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-J53VN23", "relevant_report_ids": ["SYN-0045_Swedish_p03", "SYN-0045_UW_Medicine_p04"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-MGDR7DQ", "relevant_report_ids": ["SYN-0046_EvergreenHealth_p04", "SYN-0046_Swedish_p02", "SYN-0046_Swedish_p05"], "notes": ""}
+{"query": "current medications", "patient_id": "U-MGDR7DQ", "relevant_report_ids": ["SYN-0046_UW_Medicine_p03"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-9EJY5JS", "relevant_report_ids": ["SYN-0047_UW_Medicine_p04", "SYN-0047_Virginia_Mason_p02"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-9EJY5JS", "relevant_report_ids": ["SYN-0047_EvergreenHealth_p04", "SYN-0047_Swedish_p03", "SYN-0047_UW_Medicine_p03", "SYN-0047_Virginia_Mason_p04"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-5VRSCT6", "relevant_report_ids": ["SYN-0048_EvergreenHealth_p02", "SYN-0048_EvergreenHealth_p05", "SYN-0048_UW_Medicine_p02", "SYN-0048_UW_Medicine_p04", "SYN-0048_Virginia_Mason_p02"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-5VRSCT6", "relevant_report_ids": ["SYN-0048_EvergreenHealth_p04", "SYN-0048_Swedish_p02", "SYN-0048_UW_Medicine_p03", "SYN-0048_Virginia_Mason_p03"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-5VRSCT6", "relevant_report_ids": ["SYN-0048_EvergreenHealth_p05", "SYN-0048_UW_Medicine_p04", "SYN-0048_Virginia_Mason_p04"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-23QMDY3", "relevant_report_ids": ["SYN-0049_EvergreenHealth_p06", "SYN-0049_UW_Medicine_p03", "SYN-0049_Virginia_Mason_p02"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-23QMDY3", "relevant_report_ids": ["SYN-0049_EvergreenHealth_p06", "SYN-0049_UW_Medicine_p03"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-23QMDY3", "relevant_report_ids": ["SYN-0049_EvergreenHealth_p01", "SYN-0049_Virginia_Mason_p03"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-6NDB9F9", "relevant_report_ids": ["SYN-0050_Swedish_p02", "SYN-0050_Swedish_p07", "SYN-0050_UW_Medicine_p04"], "notes": ""}
+{"query": "current medications", "patient_id": "U-6NDB9F9", "relevant_report_ids": ["SYN-0050_Swedish_p10", "SYN-0050_UW_Medicine_p03"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-9SHZ594", "relevant_report_ids": ["SYN-0051_Swedish_p05", "SYN-0051_UW_Medicine_p02"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-9SHZ594", "relevant_report_ids": ["SYN-0051_Swedish_p04", "SYN-0051_UW_Medicine_p08"], "notes": ""}
+{"query": "diabetes in pregnancy", "patient_id": "U-9SHZ594", "relevant_report_ids": ["SYN-0051_Swedish_p01", "SYN-0051_UW_Medicine_p01", "SYN-0051_UW_Medicine_p06"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-ZJNTTKX", "relevant_report_ids": ["SYN-0052_Swedish_p02", "SYN-0052_Swedish_p04", "SYN-0052_UW_Medicine_p02", "SYN-0052_UW_Medicine_p05", "SYN-0052_UW_Medicine_p07", "SYN-0052_UW_Medicine_p09"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-ZJNTTKX", "relevant_report_ids": ["SYN-0052_Swedish_p03", "SYN-0052_UW_Medicine_p08"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-ZJNTTKX", "relevant_report_ids": ["SYN-0052_Swedish_p04", "SYN-0052_UW_Medicine_p09"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-U7YM93G", "relevant_report_ids": ["SYN-0053_EvergreenHealth_p04", "SYN-0053_UW_Medicine_p03", "SYN-0053_UW_Medicine_p05"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-U7YM93G", "relevant_report_ids": ["SYN-0053_EvergreenHealth_p04", "SYN-0053_UW_Medicine_p03"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-U7YM93G", "relevant_report_ids": ["SYN-0053_EvergreenHealth_p01", "SYN-0053_Virginia_Mason_p01"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-68GSR84", "relevant_report_ids": ["SYN-0054_Swedish_p04", "SYN-0054_Swedish_p06", "SYN-0054_UW_Medicine_p02", "SYN-0054_UW_Medicine_p03", "SYN-0054_Virginia_Mason_p04"], "notes": ""}
+{"query": "current medications", "patient_id": "U-68GSR84", "relevant_report_ids": ["SYN-0054_Swedish_p05", "SYN-0054_UW_Medicine_p04", "SYN-0054_Virginia_Mason_p03"], "notes": ""}
+{"query": "high blood pressure in pregnancy", "patient_id": "U-68GSR84", "relevant_report_ids": ["SYN-0054_Swedish_p03", "SYN-0054_UW_Medicine_p01"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-YBEC2VD", "relevant_report_ids": ["SYN-0055_EvergreenHealth_p04", "SYN-0055_UW_Medicine_p02"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-YBEC2VD", "relevant_report_ids": ["SYN-0055_EvergreenHealth_p03", "SYN-0055_Swedish_p03", "SYN-0055_UW_Medicine_p07"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-QQ53YNJ", "relevant_report_ids": ["SYN-0056_Swedish_p02", "SYN-0056_Swedish_p04", "SYN-0056_UW_Medicine_p02", "SYN-0056_Virginia_Mason_p02", "SYN-0056_Virginia_Mason_p04"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-QQ53YNJ", "relevant_report_ids": ["SYN-0056_Swedish_p03", "SYN-0056_UW_Medicine_p04", "SYN-0056_Virginia_Mason_p03"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-QQ53YNJ", "relevant_report_ids": ["SYN-0056_Swedish_p04", "SYN-0056_Virginia_Mason_p04"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-4DF27U3", "relevant_report_ids": ["SYN-0057_UW_Medicine_p03", "SYN-0057_Virginia_Mason_p02"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-4DF27U3", "relevant_report_ids": ["SYN-0057_UW_Medicine_p03", "SYN-0057_Virginia_Mason_p07"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-4DF27U3", "relevant_report_ids": ["SYN-0057_Swedish_p01", "SYN-0057_Virginia_Mason_p03"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-3EEUZEW", "relevant_report_ids": ["SYN-0058_UW_Medicine_p02", "SYN-0058_UW_Medicine_p03", "SYN-0058_Virginia_Mason_p02"], "notes": ""}
+{"query": "current medications", "patient_id": "U-3EEUZEW", "relevant_report_ids": ["SYN-0058_Virginia_Mason_p05"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-UHE7JDD", "relevant_report_ids": ["SYN-0059_Swedish_p02"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-UHE7JDD", "relevant_report_ids": ["SYN-0059_EvergreenHealth_p03", "SYN-0059_Swedish_p07", "SYN-0059_UW_Medicine_p02", "SYN-0059_Virginia_Mason_p03"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-J3TRFXJ", "relevant_report_ids": ["SYN-0060_Swedish_p02", "SYN-0060_Swedish_p04", "SYN-0060_Swedish_p06", "SYN-0060_UW_Medicine_p02", "SYN-0060_UW_Medicine_p05", "SYN-0060_UW_Medicine_p07"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-J3TRFXJ", "relevant_report_ids": ["SYN-0060_Swedish_p05", "SYN-0060_UW_Medicine_p06"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-J3TRFXJ", "relevant_report_ids": ["SYN-0060_Swedish_p06", "SYN-0060_UW_Medicine_p07"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-CHEYZMV", "relevant_report_ids": ["SYN-0061_Swedish_p03", "SYN-0061_Swedish_p05"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-CHEYZMV", "relevant_report_ids": ["SYN-0061_Swedish_p03", "SYN-0061_UW_Medicine_p04"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-CHEYZMV", "relevant_report_ids": ["SYN-0061_Swedish_p06", "SYN-0061_UW_Medicine_p02"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-T5C8AVP", "relevant_report_ids": ["SYN-0062_EvergreenHealth_p04", "SYN-0062_UW_Medicine_p02", "SYN-0062_UW_Medicine_p03", "SYN-0062_UW_Medicine_p07"], "notes": ""}
+{"query": "current medications", "patient_id": "U-T5C8AVP", "relevant_report_ids": ["SYN-0062_EvergreenHealth_p03", "SYN-0062_UW_Medicine_p08"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-HQTKZBJ", "relevant_report_ids": ["SYN-0063_EvergreenHealth_p04", "SYN-0063_UW_Medicine_p02"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-HQTKZBJ", "relevant_report_ids": ["SYN-0063_EvergreenHealth_p03", "SYN-0063_UW_Medicine_p07", "SYN-0063_Virginia_Mason_p03"], "notes": ""}
+{"query": "diabetes in pregnancy", "patient_id": "U-HQTKZBJ", "relevant_report_ids": ["SYN-0063_UW_Medicine_p01", "SYN-0063_UW_Medicine_p06", "SYN-0063_Virginia_Mason_p01"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-BZRCSR9", "relevant_report_ids": ["SYN-0064_Swedish_p02", "SYN-0064_Swedish_p04", "SYN-0064_UW_Medicine_p02", "SYN-0064_UW_Medicine_p05", "SYN-0064_Virginia_Mason_p02", "SYN-0064_Virginia_Mason_p04"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-BZRCSR9", "relevant_report_ids": ["SYN-0064_Swedish_p03", "SYN-0064_UW_Medicine_p04", "SYN-0064_Virginia_Mason_p05"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-BZRCSR9", "relevant_report_ids": ["SYN-0064_Swedish_p04", "SYN-0064_UW_Medicine_p05"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-9KZTUYE", "relevant_report_ids": ["SYN-0065_EvergreenHealth_p03", "SYN-0065_EvergreenHealth_p05"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-9KZTUYE", "relevant_report_ids": ["SYN-0065_EvergreenHealth_p03", "SYN-0065_UW_Medicine_p03"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-9KZTUYE", "relevant_report_ids": ["SYN-0065_EvergreenHealth_p06", "SYN-0065_Virginia_Mason_p01"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-P4ZAAGK", "relevant_report_ids": ["SYN-0066_EvergreenHealth_p02", "SYN-0066_Swedish_p04", "SYN-0066_UW_Medicine_p02", "SYN-0066_UW_Medicine_p03", "SYN-0066_UW_Medicine_p05"], "notes": ""}
+{"query": "current medications", "patient_id": "U-P4ZAAGK", "relevant_report_ids": ["SYN-0066_EvergreenHealth_p05", "SYN-0066_UW_Medicine_p04"], "notes": ""}
+{"query": "high blood pressure in pregnancy", "patient_id": "U-P4ZAAGK", "relevant_report_ids": ["SYN-0066_EvergreenHealth_p01", "SYN-0066_UW_Medicine_p01"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-2EGNPQ2", "relevant_report_ids": ["SYN-0067_UW_Medicine_p02", "SYN-0067_Virginia_Mason_p04"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-2EGNPQ2", "relevant_report_ids": ["SYN-0067_EvergreenHealth_p02", "SYN-0067_Swedish_p03", "SYN-0067_UW_Medicine_p08", "SYN-0067_Virginia_Mason_p03"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-HG7JU3A", "relevant_report_ids": ["SYN-0068_EvergreenHealth_p02", "SYN-0068_Swedish_p02", "SYN-0068_UW_Medicine_p02", "SYN-0068_Virginia_Mason_p02", "SYN-0068_Virginia_Mason_p04", "SYN-0068_Virginia_Mason_p06"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-HG7JU3A", "relevant_report_ids": ["SYN-0068_EvergreenHealth_p03", "SYN-0068_Swedish_p03", "SYN-0068_UW_Medicine_p04", "SYN-0068_Virginia_Mason_p05"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-HG7JU3A", "relevant_report_ids": ["SYN-0068_Virginia_Mason_p06"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-EGSGN84", "relevant_report_ids": ["SYN-0069_UW_Medicine_p03", "SYN-0069_UW_Medicine_p05"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-EGSGN84", "relevant_report_ids": ["SYN-0069_UW_Medicine_p03"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-EGSGN84", "relevant_report_ids": ["SYN-0069_UW_Medicine_p06", "SYN-0069_Virginia_Mason_p02"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-ZH9K85G", "relevant_report_ids": ["SYN-0070_UW_Medicine_p02", "SYN-0070_UW_Medicine_p03", "SYN-0070_Virginia_Mason_p04", "SYN-0070_Virginia_Mason_p08"], "notes": ""}
+{"query": "current medications", "patient_id": "U-ZH9K85G", "relevant_report_ids": ["SYN-0070_Virginia_Mason_p07"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-2RZWTE9", "relevant_report_ids": ["SYN-0071_UW_Medicine_p02", "SYN-0071_Virginia_Mason_p07"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-2RZWTE9", "relevant_report_ids": ["SYN-0071_UW_Medicine_p06", "SYN-0071_Virginia_Mason_p06"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-TAHSK2J", "relevant_report_ids": ["SYN-0072_EvergreenHealth_p02", "SYN-0072_EvergreenHealth_p05", "SYN-0072_EvergreenHealth_p07", "SYN-0072_UW_Medicine_p03"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-TAHSK2J", "relevant_report_ids": ["SYN-0072_EvergreenHealth_p08", "SYN-0072_UW_Medicine_p02"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-TAHSK2J", "relevant_report_ids": ["SYN-0072_EvergreenHealth_p09", "SYN-0072_UW_Medicine_p03"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-J53EVNN", "relevant_report_ids": ["SYN-0073_EvergreenHealth_p03", "SYN-0073_EvergreenHealth_p05"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-J53EVNN", "relevant_report_ids": ["SYN-0073_EvergreenHealth_p03", "SYN-0073_UW_Medicine_p04"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-J53EVNN", "relevant_report_ids": ["SYN-0073_EvergreenHealth_p06", "SYN-0073_UW_Medicine_p02"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-AW5VBF8", "relevant_report_ids": ["SYN-0074_EvergreenHealth_p02", "SYN-0074_EvergreenHealth_p03", "SYN-0074_EvergreenHealth_p07", "SYN-0074_UW_Medicine_p04"], "notes": ""}
+{"query": "current medications", "patient_id": "U-AW5VBF8", "relevant_report_ids": ["SYN-0074_EvergreenHealth_p06", "SYN-0074_UW_Medicine_p05"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-TSBFTT3", "relevant_report_ids": ["SYN-0075_UW_Medicine_p02", "SYN-0075_Virginia_Mason_p06"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-TSBFTT3", "relevant_report_ids": ["SYN-0075_EvergreenHealth_p03", "SYN-0075_UW_Medicine_p05", "SYN-0075_Virginia_Mason_p05"], "notes": ""}
+{"query": "diabetes in pregnancy", "patient_id": "U-TSBFTT3", "relevant_report_ids": ["SYN-0075_UW_Medicine_p01", "SYN-0075_UW_Medicine_p04", "SYN-0075_Virginia_Mason_p01"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-56MZJ48", "relevant_report_ids": ["SYN-0076_Swedish_p02", "SYN-0076_Swedish_p04", "SYN-0076_UW_Medicine_p02", "SYN-0076_UW_Medicine_p05", "SYN-0076_Virginia_Mason_p02", "SYN-0076_Virginia_Mason_p04"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-56MZJ48", "relevant_report_ids": ["SYN-0076_Swedish_p03", "SYN-0076_UW_Medicine_p04", "SYN-0076_Virginia_Mason_p05"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-56MZJ48", "relevant_report_ids": ["SYN-0076_Swedish_p04", "SYN-0076_UW_Medicine_p05"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-AGEDJ4R", "relevant_report_ids": ["SYN-0077_Virginia_Mason_p03", "SYN-0077_Virginia_Mason_p05"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-AGEDJ4R", "relevant_report_ids": ["SYN-0077_Virginia_Mason_p03"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-AGEDJ4R", "relevant_report_ids": ["SYN-0077_Swedish_p01", "SYN-0077_Virginia_Mason_p06"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-EC2G47T", "relevant_report_ids": ["SYN-0078_EvergreenHealth_p06", "SYN-0078_Swedish_p03", "SYN-0078_UW_Medicine_p02", "SYN-0078_Virginia_Mason_p02"], "notes": ""}
+{"query": "current medications", "patient_id": "U-EC2G47T", "relevant_report_ids": ["SYN-0078_Swedish_p02", "SYN-0078_UW_Medicine_p03", "SYN-0078_Virginia_Mason_p04"], "notes": ""}
+{"query": "high blood pressure in pregnancy", "patient_id": "U-EC2G47T", "relevant_report_ids": ["SYN-0078_UW_Medicine_p01", "SYN-0078_Virginia_Mason_p01"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-3AFVN2G", "relevant_report_ids": ["SYN-0079_UW_Medicine_p02"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-3AFVN2G", "relevant_report_ids": ["SYN-0079_EvergreenHealth_p02", "SYN-0079_Swedish_p04", "SYN-0079_UW_Medicine_p06", "SYN-0079_Virginia_Mason_p03"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-5N39FME", "relevant_report_ids": ["SYN-0080_Swedish_p02", "SYN-0080_Swedish_p04", "SYN-0080_UW_Medicine_p02", "SYN-0080_UW_Medicine_p05", "SYN-0080_UW_Medicine_p07"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-5N39FME", "relevant_report_ids": ["SYN-0080_Swedish_p03", "SYN-0080_UW_Medicine_p06"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-5N39FME", "relevant_report_ids": ["SYN-0080_Swedish_p04", "SYN-0080_UW_Medicine_p07"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-TA4QV7H", "relevant_report_ids": ["SYN-0081_UW_Medicine_p03", "SYN-0081_Virginia_Mason_p02"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-TA4QV7H", "relevant_report_ids": ["SYN-0081_UW_Medicine_p03", "SYN-0081_Virginia_Mason_p07"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-TA4QV7H", "relevant_report_ids": ["SYN-0081_UW_Medicine_p04", "SYN-0081_Virginia_Mason_p03"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-UBQRQ7B", "relevant_report_ids": ["SYN-0082_UW_Medicine_p02", "SYN-0082_UW_Medicine_p03", "SYN-0082_UW_Medicine_p07", "SYN-0082_Virginia_Mason_p02", "SYN-0082_Virginia_Mason_p06"], "notes": ""}
+{"query": "current medications", "patient_id": "U-UBQRQ7B", "relevant_report_ids": ["SYN-0082_UW_Medicine_p06"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-6TBKWV6", "relevant_report_ids": ["SYN-0083_UW_Medicine_p02", "SYN-0083_Virginia_Mason_p04"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-6TBKWV6", "relevant_report_ids": ["SYN-0083_EvergreenHealth_p03", "SYN-0083_UW_Medicine_p07", "SYN-0083_Virginia_Mason_p03"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-46JMWRT", "relevant_report_ids": ["SYN-0084_EvergreenHealth_p02", "SYN-0084_EvergreenHealth_p04", "SYN-0084_EvergreenHealth_p06", "SYN-0084_Swedish_p02", "SYN-0084_UW_Medicine_p02", "SYN-0084_UW_Medicine_p05"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-46JMWRT", "relevant_report_ids": ["SYN-0084_EvergreenHealth_p05", "SYN-0084_Swedish_p03", "SYN-0084_UW_Medicine_p04"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-46JMWRT", "relevant_report_ids": ["SYN-0084_EvergreenHealth_p06", "SYN-0084_UW_Medicine_p05"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-8RK8XFE", "relevant_report_ids": ["SYN-0085_EvergreenHealth_p03", "SYN-0085_EvergreenHealth_p07", "SYN-0085_UW_Medicine_p02", "SYN-0085_UW_Medicine_p06"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-8RK8XFE", "relevant_report_ids": ["SYN-0085_EvergreenHealth_p03", "SYN-0085_UW_Medicine_p06"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-8RK8XFE", "relevant_report_ids": ["SYN-0085_UW_Medicine_p03", "SYN-0085_Virginia_Mason_p02"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-7BAJ2G3", "relevant_report_ids": ["SYN-0086_EvergreenHealth_p02", "SYN-0086_UW_Medicine_p04", "SYN-0086_Virginia_Mason_p02"], "notes": ""}
+{"query": "current medications", "patient_id": "U-7BAJ2G3", "relevant_report_ids": ["SYN-0086_EvergreenHealth_p03", "SYN-0086_UW_Medicine_p03"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-MEHSVXB", "relevant_report_ids": ["SYN-0087_EvergreenHealth_p02", "SYN-0087_UW_Medicine_p04"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-MEHSVXB", "relevant_report_ids": ["SYN-0087_EvergreenHealth_p06", "SYN-0087_Swedish_p03", "SYN-0087_UW_Medicine_p03", "SYN-0087_Virginia_Mason_p03"], "notes": ""}
+{"query": "diabetes in pregnancy", "patient_id": "U-MEHSVXB", "relevant_report_ids": ["SYN-0087_EvergreenHealth_p01", "SYN-0087_Swedish_p01", "SYN-0087_Virginia_Mason_p02"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-UDU42TG", "relevant_report_ids": ["SYN-0088_EvergreenHealth_p02", "SYN-0088_Swedish_p02", "SYN-0088_UW_Medicine_p02", "SYN-0088_Virginia_Mason_p02", "SYN-0088_Virginia_Mason_p04"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-UDU42TG", "relevant_report_ids": ["SYN-0088_EvergreenHealth_p03", "SYN-0088_Swedish_p04", "SYN-0088_UW_Medicine_p03", "SYN-0088_Virginia_Mason_p03"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-UDU42TG", "relevant_report_ids": ["SYN-0088_Virginia_Mason_p04"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-JRUNBV5", "relevant_report_ids": ["SYN-0089_Swedish_p02", "SYN-0089_UW_Medicine_p03"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-JRUNBV5", "relevant_report_ids": ["SYN-0089_UW_Medicine_p03"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-JRUNBV5", "relevant_report_ids": ["SYN-0089_EvergreenHealth_p01", "SYN-0089_Virginia_Mason_p02"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-HZCV4T4", "relevant_report_ids": ["SYN-0090_EvergreenHealth_p04", "SYN-0090_EvergreenHealth_p08", "SYN-0090_UW_Medicine_p02", "SYN-0090_UW_Medicine_p03", "SYN-0090_UW_Medicine_p05"], "notes": ""}
+{"query": "current medications", "patient_id": "U-HZCV4T4", "relevant_report_ids": ["SYN-0090_EvergreenHealth_p07", "SYN-0090_UW_Medicine_p04"], "notes": ""}
+{"query": "high blood pressure in pregnancy", "patient_id": "U-HZCV4T4", "relevant_report_ids": ["SYN-0090_EvergreenHealth_p03", "SYN-0090_UW_Medicine_p01"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-HJFVBYX", "relevant_report_ids": ["SYN-0091_Swedish_p08", "SYN-0091_UW_Medicine_p02"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-HJFVBYX", "relevant_report_ids": ["SYN-0091_Swedish_p07", "SYN-0091_UW_Medicine_p05"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-QHGWGWT", "relevant_report_ids": ["SYN-0092_Swedish_p02", "SYN-0092_Swedish_p04", "SYN-0092_Swedish_p06", "SYN-0092_UW_Medicine_p02", "SYN-0092_UW_Medicine_p05"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-QHGWGWT", "relevant_report_ids": ["SYN-0092_Swedish_p05", "SYN-0092_UW_Medicine_p06"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-QHGWGWT", "relevant_report_ids": ["SYN-0092_Swedish_p06"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-P8RQWXE", "relevant_report_ids": ["SYN-0093_Swedish_p05", "SYN-0093_UW_Medicine_p03", "SYN-0093_UW_Medicine_p05"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-P8RQWXE", "relevant_report_ids": ["SYN-0093_Swedish_p05", "SYN-0093_UW_Medicine_p03"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-P8RQWXE", "relevant_report_ids": ["SYN-0093_EvergreenHealth_p01", "SYN-0093_Swedish_p01"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-5E83ZPK", "relevant_report_ids": ["SYN-0094_EvergreenHealth_p04", "SYN-0094_UW_Medicine_p02", "SYN-0094_UW_Medicine_p03", "SYN-0094_Virginia_Mason_p04", "SYN-0094_Virginia_Mason_p06"], "notes": ""}
+{"query": "current medications", "patient_id": "U-5E83ZPK", "relevant_report_ids": ["SYN-0094_UW_Medicine_p04"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-JVS4GCF", "relevant_report_ids": ["SYN-0095_Swedish_p04", "SYN-0095_UW_Medicine_p02"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-JVS4GCF", "relevant_report_ids": ["SYN-0095_Swedish_p03", "SYN-0095_UW_Medicine_p06", "SYN-0095_Virginia_Mason_p04"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-RTW33PF", "relevant_report_ids": ["SYN-0096_EvergreenHealth_p03", "SYN-0096_Swedish_p02", "SYN-0096_Swedish_p05", "SYN-0096_UW_Medicine_p02"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-RTW33PF", "relevant_report_ids": ["SYN-0096_EvergreenHealth_p02", "SYN-0096_Swedish_p06", "SYN-0096_UW_Medicine_p03"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-RTW33PF", "relevant_report_ids": ["SYN-0096_EvergreenHealth_p03", "SYN-0096_Swedish_p07"], "notes": ""}
+{"query": "iron stores", "patient_id": "U-CDXZFFM", "relevant_report_ids": ["SYN-0097_Swedish_p03", "SYN-0097_Swedish_p05", "SYN-0097_Virginia_Mason_p02"], "notes": ""}
+{"query": "cholesterol results", "patient_id": "U-CDXZFFM", "relevant_report_ids": ["SYN-0097_Swedish_p03"], "notes": ""}
+{"query": "when was the baby born", "patient_id": "U-CDXZFFM", "relevant_report_ids": ["SYN-0097_UW_Medicine_p01", "SYN-0097_Virginia_Mason_p03"], "notes": ""}
+{"query": "kidney function", "patient_id": "U-CBHKYW7", "relevant_report_ids": ["SYN-0098_Swedish_p02", "SYN-0098_UW_Medicine_p04"], "notes": ""}
+{"query": "current medications", "patient_id": "U-CBHKYW7", "relevant_report_ids": ["SYN-0098_Swedish_p06", "SYN-0098_UW_Medicine_p05"], "notes": ""}
+{"query": "average blood sugar over the last three months", "patient_id": "U-47TCHKU", "relevant_report_ids": ["SYN-0099_EvergreenHealth_p02", "SYN-0099_UW_Medicine_p04"], "notes": ""}
+{"query": "does she smoke", "patient_id": "U-47TCHKU", "relevant_report_ids": ["SYN-0099_EvergreenHealth_p04", "SYN-0099_Swedish_p03", "SYN-0099_UW_Medicine_p03", "SYN-0099_Virginia_Mason_p04"], "notes": ""}
+{"query": "diabetes in pregnancy", "patient_id": "U-47TCHKU", "relevant_report_ids": ["SYN-0099_EvergreenHealth_p01", "SYN-0099_UW_Medicine_p01", "SYN-0099_Virginia_Mason_p03"], "notes": ""}
+{"query": "is she anemic", "patient_id": "U-BJAVB8X", "relevant_report_ids": ["SYN-0100_Swedish_p02", "SYN-0100_Swedish_p04", "SYN-0100_Swedish_p06", "SYN-0100_UW_Medicine_p02", "SYN-0100_UW_Medicine_p05"], "notes": ""}
+{"query": "heart disease in the family", "patient_id": "U-BJAVB8X", "relevant_report_ids": ["SYN-0100_Swedish_p05", "SYN-0100_UW_Medicine_p06"], "notes": ""}
+{"query": "results received from other hospitals", "patient_id": "U-BJAVB8X", "relevant_report_ids": ["SYN-0100_Swedish_p06"], "notes": ""}

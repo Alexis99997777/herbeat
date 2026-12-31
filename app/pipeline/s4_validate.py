@@ -22,7 +22,7 @@ ALLOWED_SCHEMAS = {"portal", "hub"}
 # name + DOB + mrn. With it on the list, the session guard
 # (expected_patient_id) further confines access to the session's own row.
 PATIENT_FILTERED_TABLES = {"patients", "observations", "encounters", "diagnoses",
-                           "medications", "social_history", "reports", "report_chunks"}
+                           "medications", "social_history", "reports", "report_chunks", "needs_review"}
 BLOCKED_FUNCS = {"pg_sleep", "dblink", "dblink_exec", "pg_read_file", "pg_read_binary_file", "lo_import",
                  "lo_export", "set_config", "pg_terminate_backend", "pg_cancel_backend", "copy"}
 WRITE_NODES = (exp.Insert, exp.Update, exp.Delete, exp.Merge, exp.Create, exp.Drop, exp.Alter,

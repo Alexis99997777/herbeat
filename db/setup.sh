@@ -12,11 +12,11 @@ AGENT_PASSWORD="${AGENT_PASSWORD:-agent_reader}"
 AGENT_WRITER_PASSWORD="${AGENT_WRITER_PASSWORD:-agent_writer}"
 PSQL=(psql -v ON_ERROR_STOP=1 -q)
 
-for pair in uw_medicine:seed_uw swedish:seed_swedish evergreen:seed_evergreen virginia_mason:seed_vmason; do
-  db="${pair%%:*}"; seed="${pair##*:}"
+for pair in uw_medicine:uw swedish:swedish evergreen:evergreen virginia_mason:vmason; do
+  db="${pair%%:*}"; name="${pair##*:}"
   echo "• creating hospital database $db"
   "${PSQL[@]}" -d postgres -c "CREATE DATABASE $db"
-  "${PSQL[@]}" -d "$db" -f hospital_schema.sql -f "$seed.sql"
+  "${PSQL[@]}" -d "$db" -f hospital_schema.sql -f "seed_$name.sql" -f "synthetic_$name.sql"
   "${PSQL[@]}" -d "$db" -c "GRANT SELECT ON ALL TABLES IN SCHEMA ehr TO hospital_reader"
 done
 
